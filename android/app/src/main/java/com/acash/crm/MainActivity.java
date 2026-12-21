@@ -112,9 +112,14 @@ public class MainActivity extends Activity {
                 .setView(box)
                 .setCancelable(cancelable)
                 .setPositiveButton("Open", (d, w) -> {
-                    String u = input.getText().toString().trim();
+                    String u = input.getText().toString().trim().replaceAll("\\s+", "");
                     if (!u.startsWith("https://")) {
                         Toast.makeText(this, "Link must start with https://", Toast.LENGTH_LONG).show();
+                        askForUrl(cancelable);
+                        return;
+                    }
+                    if (u.contains("script.google.com") && !u.contains("/exec")) {
+                        Toast.makeText(this, "Use the Web app link that ends with /exec (not /dev)", Toast.LENGTH_LONG).show();
                         askForUrl(cancelable);
                         return;
                     }
@@ -321,8 +326,15 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (web.canGoBack()) web.goBack();
-        else super.onBackPressed();
+        if (web.canGoBack()) { web.goBack(); return; }
+        new AlertDialog.Builder(this)
+                .setTitle("ACash CRM")
+                .setItems(new String[]{"Exit app", "Reload", "Change CRM link"}, (d, which) -> {
+                    if (which == 0) finish();
+                    else if (which == 1) web.loadUrl(appUrl());
+                    else askForUrl(true);
+                })
+                .show();
     }
 
     @Override

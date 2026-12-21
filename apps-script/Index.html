@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_top">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#0a192f">
+<title>ACash Calling CRM</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root{
+    --navy:#0a192f; --navy2:#132c52; --gold:#e6b800; --goldsoft:#fff8db;
+    --bg:#f1f5f9; --card:#fff; --text:#0f172a; --muted:#64748b; --line:#e2e8f0;
+    --green:#16a34a; --red:#dc2626; --blue:#2563eb; --orange:#ea580c; --purple:#7c3aed;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;font-size:14px}
+  body{padding-bottom:78px}
+  button,input,select,textarea{font:inherit}
+  .hidden{display:none!important}
+
+  /* header */
+  .hdr{position:sticky;top:0;z-index:50;background:var(--navy);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+  .logo{width:36px;height:36px;border-radius:10px;border:2px solid var(--gold);color:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0;background:#0f2442}
+  .hdr .t{flex:1;min-width:0}
+  .hdr .t b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hdr .t small{color:#cbd5e1;font-size:11px}
+  .role{background:var(--gold);color:var(--navy);font-size:10px;font-weight:800;padding:1px 6px;border-radius:4px;margin-left:4px}
+  .hbtn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:8px;padding:6px 9px;font-size:12px;cursor:pointer}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ade80;margin-right:4px}
+  .dot.busy{background:var(--gold)} .dot.err{background:#f87171}
+
+  .wrap{max-width:760px;margin:0 auto;padding:12px}
+  .panel{display:none} .panel.on{display:block}
+  h2{font-size:17px;margin:4px 0 10px}
+  h3{font-size:14px;margin:14px 0 8px;color:var(--navy2)}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .grow{flex:1;min-width:0}
+  .muted{color:var(--muted);font-size:12px}
+  .field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+  .field label{font-size:12px;color:var(--muted);font-weight:600}
+  input,select,textarea{border:1px solid #cbd5e1;border-radius:10px;padding:9px 10px;background:#fff;width:100%;color:var(--text)}
+  textarea{min-height:64px;resize:vertical}
+  .btn{border:0;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer;background:var(--navy);color:#fff}
+  .btn.gold{background:var(--gold);color:var(--navy)}
+  .btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}
+  .btn.red{background:#fee2e2;color:var(--red)}
+  .btn.green{background:var(--green);color:#fff}
+  .btn.sm{padding:6px 10px;font-size:12px;border-radius:8px}
+  .btn.full{width:100%}
+  a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+  .lead .acts .btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+  .btn:disabled{opacity:.5}
+
+  .seg{display:flex;background:#e2e8f0;border-radius:10px;padding:3px;gap:3px;margin-bottom:10px;overflow-x:auto}
+  .seg button{flex:1;border:0;background:transparent;padding:7px 8px;border-radius:8px;font-weight:700;color:var(--muted);white-space:nowrap;cursor:pointer;font-size:12.5px}
+  .seg button.on{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px}
+  .kpi b{display:block;font-size:22px;line-height:1.1}
+  .kpi span{font-size:11px;color:var(--muted);font-weight:600}
+  .kpi.hl{background:var(--navy);color:#fff;border-color:var(--navy)} .kpi.hl span{color:#cbd5e1}
+  @media (max-width:520px){.kpis{grid-template-columns:repeat(2,1fr)}}
+
+  .bar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:12.5px}
+  .bar .lbl{width:130px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar .trk{flex:1;height:10px;background:#eef2f7;border-radius:6px;overflow:hidden}
+  .bar .fill{height:100%;border-radius:6px}
+  .bar .n{width:34px;text-align:right;font-weight:700}
+
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right}
+  th:first-child,td:first-child{text-align:left}
+  th{color:var(--muted);font-size:11px;font-weight:700}
+  .tscroll{overflow-x:auto}
+
+  /* lead card */
+  .lead{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-bottom:9px;border-left:4px solid var(--blue)}
+  .lead.done{border-left-color:#94a3b8;opacity:.88}
+  .lead.due{border-left-color:var(--red)}
+  .lead.today{border-left-color:var(--orange)}
+  .lead .nm{font-weight:800;font-size:15px}
+  .lead .ph{color:var(--navy2);font-weight:600;letter-spacing:.3px}
+  .lead .ex{font-size:11.5px;color:var(--muted);margin-top:3px}
+  .lead .acts{display:flex;gap:6px;margin-top:9px}
+  .lead .acts .btn{flex:1;padding:8px 6px;font-size:12.5px}
+  .pill{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700;background:#eef2ff;color:var(--blue)}
+  .tag{display:inline-block;font-size:10.5px;color:var(--muted);background:#f1f5f9;border-radius:6px;padding:1px 6px;margin-right:4px}
+  .empty{text-align:center;color:var(--muted);padding:28px 10px}
+  .empty b{display:block;font-size:28px;margin-bottom:6px}
+
+  /* bottom nav */
+  .nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:60;padding-bottom:env(safe-area-inset-bottom)}
+  .nav button{flex:1;border:0;background:none;padding:8px 2px 7px;font-size:10.5px;font-weight:700;color:var(--muted);cursor:pointer;position:relative}
+  .nav button i{display:block;font-style:normal;font-size:19px;line-height:1.2}
+  .nav button.on{color:var(--navy)} .nav button.on i{transform:scale(1.1)}
+  .nav .cnt{position:absolute;top:3px;left:50%;margin-left:6px;background:var(--red);color:#fff;font-size:9.5px;border-radius:9px;padding:0 5px;min-width:16px}
+
+  /* modal sheet */
+  .shade{position:fixed;inset:0;background:rgba(10,25,47,.55);z-index:90;display:flex;align-items:flex-end;justify-content:center}
+  .sheet{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;max-height:92vh;overflow:auto;padding:14px 14px 22px}
+  @media (min-width:700px){.shade{align-items:center}.sheet{border-radius:18px}}
+  .sheet .grab{width:40px;height:4px;background:#cbd5e1;border-radius:3px;margin:0 auto 10px}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{border:2px solid var(--line);background:#fff;border-radius:22px;padding:7px 12px;font-weight:700;font-size:12.5px;cursor:pointer}
+  .chip.on{color:#fff}
+  .tl{border-left:2px solid var(--line);margin-left:6px;padding-left:12px}
+  .tl .it{position:relative;margin-bottom:12px}
+  .tl .it:before{content:"";position:absolute;left:-18px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--c,#2563eb)}
+
+  .toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;z-index:120;font-weight:600;max-width:90vw;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+  .toast.err{background:var(--red)}
+
+  /* login */
+  .login{position:fixed;inset:0;background:linear-gradient(160deg,#0a192f,#173663);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+  .login .box{background:#fff;border-radius:18px;padding:22px;width:100%;max-width:360px}
+  .login .logo{margin:0 auto 10px;width:52px;height:52px;font-size:20px}
+  .pinbox{letter-spacing:10px;text-align:center;font-size:24px;font-weight:800}
+  .member{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .avatar{width:36px;height:36px;border-radius:50%;background:var(--goldsoft);color:var(--navy);font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .spin{display:inline-block;width:14px;height:14px;border:2px solid #cbd5e1;border-top-color:var(--navy);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .prog{height:12px;background:#eef2f7;border-radius:8px;overflow:hidden;margin:5px 0 10px}
+  .prog span{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#e6b800,#16a34a)}
+  .task{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}
+  .task input{width:20px;height:20px;margin-top:2px;flex-shrink:0}
+  .task.done b{text-decoration:line-through;color:var(--muted)}
+  .tpl{display:block;text-decoration:none;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
+  .tpl:active{background:var(--goldsoft)}
+  pre.rep{white-space:pre-wrap;background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12.5px;font-family:inherit;max-height:46vh;overflow:auto}
+  .search{position:relative} .search input{padding-left:32px} .search:before{content:"🔍";position:absolute;left:10px;top:8px;font-size:13px}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login" class="login">
+  <div class="box">
+    <div class="logo">AC</div>
+    <h2 id="loginTitle" style="text-align:center;margin:0 0 4px">ACash Calling CRM</h2>
+    <p class="muted" style="text-align:center;margin:0 0 16px">Select your name and enter PIN</p>
+    <div class="field"><label>Who are you?</label>
+      <select id="loginWho"><option value="">Loading…</option></select></div>
+    <div class="field"><label>PIN</label>
+      <input id="loginPin" class="pinbox" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></div>
+    <button id="loginBtn" class="btn gold full">Login</button>
+    <p id="loginErr" class="muted" style="color:var(--red);text-align:center"></p>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="hidden">
+  <div class="hdr">
+    <div class="logo">AC</div>
+    <div class="t"><b id="hdrApp">ACash Calling CRM</b><small><span id="syncDot" class="dot"></span><span id="hdrUser"></span></small></div>
+    <button class="hbtn" id="refreshBtn" title="Refresh">⟳</button>
+    <button class="hbtn" id="logoutBtn">Logout</button>
+  </div>
+
+  <div class="wrap">
+
+    <!-- HOME -->
+    <section class="panel" id="p-home">
+      <div class="row" style="margin-bottom:8px">
+        <h2 class="grow" style="margin:0">Dashboard</h2>
+        <select id="homeRange" style="width:auto"><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="7">Last 7 days</option><option value="month">This month</option><option value="30">Last 30 days</option></select>
+        <button class="btn sm green" id="repBtn">📲 Report</button>
+      </div>
+      <div class="card" id="homeTarget"></div>
+      <div class="kpis" id="homeKpis"></div>
+      <div class="card"><div class="row"><h3 class="grow" style="margin:0">Tasks</h3><button class="btn sm gold" id="tkAdd">+ Task</button></div><div id="tkList"></div></div>
+      <div class="card"><h3 style="margin-top:0">Work waiting</h3><div class="kpis" id="homePending" style="margin:0"></div></div>
+      <div class="card"><h3 style="margin-top:0">Calls by reason</h3><div id="homeReasons"></div></div>
+      <div class="card" id="homeTeamCard"><h3 style="margin-top:0">Team track record</h3><p class="muted" style="margin-top:-4px">Opened = accounts in selected period (✔ = verified from your upload). Month = this month vs monthly target.</p><div class="tscroll"><table id="homeTeam"></table></div></div>
+    </section>
+
+    <!-- CALLING -->
+    <section class="panel" id="p-calling">
+      <div class="row" style="margin-bottom:8px">
+        <h2 class="grow" style="margin:0">Calling</h2>
+        <input type="date" id="callDate" style="width:auto">
+      </div>
+      <div class="row adminOnly" style="margin-bottom:8px"><select id="callCaller"></select></div>
+      <div class="search" style="margin-bottom:8px"><input id="callSearch" placeholder="Search name or number"></div>
+      <div class="seg" id="callSeg"><button data-v="pending" class="on">Pending</button><button data-v="done">Done</button><button data-v="all">All</button></div>
+      <div id="callList"></div>
+    </section>
+
+    <!-- FOLLOW-UP -->
+    <section class="panel" id="p-followup">
+      <div class="row" style="margin-bottom:8px"><h2 class="grow" style="margin:0">Follow-ups</h2></div>
+      <div class="row adminOnly" style="margin-bottom:8px"><select id="fuCaller"></select></div>
+      <div class="search" style="margin-bottom:8px"><input id="fuSearch" placeholder="Search name or number"></div>
+      <div class="seg" id="fuSeg"><button data-v="overdue" class="on">Overdue</button><button data-v="today">Today</button><button data-v="upcoming">Upcoming</button></div>
+      <div id="fuList"></div>
+    </section>
+
+    <!-- REOPEN -->
+    <section class="panel" id="p-reopen">
+      <div class="row" style="margin-bottom:4px"><h2 class="grow" style="margin:0">Account re-open</h2></div>
+      <p class="muted" style="margin:0 0 8px">Customers who asked to close their account. Call them again to re-open.</p>
+      <div class="row adminOnly" style="margin-bottom:8px"><select id="roCaller"></select></div>
+      <div class="search" style="margin-bottom:8px"><input id="roSearch" placeholder="Search name or number"></div>
+      <div class="seg" id="roSeg"><button data-v="due" class="on">Due now</button><button data-v="upcoming">Upcoming</button></div>
+      <div id="roList"></div>
+    </section>
+
+    <!-- HISTORY -->
+    <section class="panel" id="p-history">
+      <h2>Call history</h2>
+      <div class="card">
+        <div class="row">
+          <div class="field grow" style="margin:0"><label>From</label><input type="date" id="hFrom"></div>
+          <div class="field grow" style="margin:0"><label>To</label><input type="date" id="hTo"></div>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <select id="hCaller" class="grow adminOnly"></select>
+          <select id="hReason" class="grow"></select>
+          <select id="hPicked" class="grow"><option value="">Picked + not picked</option><option value="Yes">Picked only</option><option value="No">Not picked only</option></select>
+        </div>
+        <div class="search" style="margin-top:8px"><input id="hSearch" placeholder="Search name, number or note"></div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn sm" id="hLoad">Show</button>
+          <button class="btn sm ghost" id="hExport">Export CSV</button>
+          <span class="muted grow" id="hSummary" style="text-align:right"></span>
+        </div>
+      </div>
+      <div id="hList"></div>
+    </section>
+
+    <!-- ADMIN -->
+    <section class="panel" id="p-admin">
+      <div class="seg" id="adSeg"><button data-v="upload" class="on">Upload</button><button data-v="accounts">Accounts</button><button data-v="team">Team</button><button data-v="reasons">Reasons</button><button data-v="whatsapp">WhatsApp</button><button data-v="settings">Settings</button></div>
+
+      <!-- upload -->
+      <div id="ad-upload">
+        <div class="card">
+          <h3 style="margin-top:0">1. Upload today's calling data</h3>
+          <div class="row">
+            <div class="field grow"><label>Calling date</label><input type="date" id="upDate"></div>
+            <div class="field grow"><label>Batch name (optional)</label><input id="upName" placeholder="e.g. Instagram leads"></div>
+          </div>
+          <div class="field"><label>Excel / CSV file</label><input type="file" id="upFile" accept=".xlsx,.xls,.csv"></div>
+          <div class="muted" style="text-align:center;margin:-2px 0 8px">— or —</div>
+          <div class="field"><label>Google Sheet link</label>
+            <div class="row"><input id="upUrl" class="grow" placeholder="https://docs.google.com/spreadsheets/d/..."><button class="btn sm" id="upUrlBtn">Load</button></div>
+          </div>
+          <div id="upPreview" class="hidden">
+            <div class="muted" id="upInfo"></div>
+            <div class="row" style="margin-top:8px">
+              <div class="field grow"><label>Name column</label><select id="upColName"></select></div>
+              <div class="field grow"><label>Mobile column</label><select id="upColPhone"></select></div>
+            </div>
+            <div class="tscroll"><table id="upTable"></table></div>
+            <h3>2. Send to</h3>
+            <div class="row" style="margin-bottom:6px"><button class="btn sm ghost" id="upAll">Select all</button><button class="btn sm ghost" id="upNone">Clear</button><span class="muted grow" id="upSplit" style="text-align:right"></span></div>
+            <div id="upMembers"></div>
+            <label class="row" style="margin:10px 0"><input type="checkbox" id="upSkip" checked style="width:auto"> <span>Skip numbers already in the CRM</span></label>
+            <button class="btn gold full" id="upGo">Upload & assign</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0">Add one lead</h3>
+          <div class="row">
+            <div class="field grow"><label>Name</label><input id="alName"></div>
+            <div class="field grow"><label>Mobile</label><input id="alPhone" inputmode="tel"></div>
+          </div>
+          <div class="row">
+            <div class="field grow"><label>Assign to</label><select id="alTo"></select></div>
+            <div class="field grow"><label>Put in</label><select id="alStage"><option value="calling">Calling (today)</option><option value="followup">Follow-up</option><option value="reopen">Re-open</option></select></div>
+          </div>
+          <div class="field"><label>Note</label><input id="alNote"></div>
+          <button class="btn full" id="alGo">Add lead</button>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0">Recent uploads</h3>
+          <div id="batchList"><span class="spin"></span></div>
+        </div>
+      </div>
+
+      <!-- team -->
+      <div id="ad-team" class="hidden">
+        <div class="card">
+          <div class="row"><h3 class="grow" style="margin:0">Calling team</h3><button class="btn sm gold" id="tmAdd">+ Add member</button></div>
+          <div id="tmList"></div>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">Move open leads</h3>
+          <p class="muted" style="margin-top:0">Shift pending calling, follow-up and re-open leads from one person to others (leave, absent, resigned).</p>
+          <div class="row">
+            <div class="field grow"><label>From</label><select id="mvFrom"></select></div>
+            <div class="field grow"><label>Only</label><select id="mvStage"><option value="">All open leads</option><option value="calling">Calling</option><option value="followup">Follow-up</option><option value="reopen">Re-open</option></select></div>
+          </div>
+          <label class="muted">To (split equally)</label>
+          <div id="mvTo" style="margin:6px 0 10px"></div>
+          <button class="btn full" id="mvGo">Move leads</button>
+        </div>
+      </div>
+
+      <!-- reasons -->
+      <div id="ad-reasons" class="hidden">
+        <div class="card">
+          <div class="row"><h3 class="grow" style="margin:0">Call reasons</h3><button class="btn sm gold" id="rsAdd">+ Add reason</button></div>
+          <p class="muted">Each reason decides where the lead goes next: Follow-up after X hours, Re-open list after X hours, Converted, or Closed.</p>
+          <div id="rsList"></div>
+        </div>
+      </div>
+
+      <!-- accounts track record -->
+      <div id="ad-accounts" class="hidden">
+        <div class="card">
+          <h3 style="margin-top:0">Upload accounts opened</h3>
+          <p class="muted" style="margin-top:0">Upload the account-opening list (e.g. from your Dhan partner dashboard). Each mobile number is matched to the caller who called that lead. If the file has a caller / team column, that name is used instead.</p>
+          <div class="field"><label>Excel / CSV file</label><input type="file" id="acFile" accept=".xlsx,.xls,.csv"></div>
+          <div class="field"><label>or Google Sheet link</label><div class="row"><input id="acUrl" class="grow" placeholder="https://docs.google.com/spreadsheets/d/..."><button class="btn sm" id="acUrlBtn">Load</button></div></div>
+          <div id="acPreview" class="hidden">
+            <div class="muted" id="acInfo"></div>
+            <div class="row" style="margin-top:8px">
+              <div class="field grow"><label>Mobile column *</label><select id="acColPhone"></select></div>
+              <div class="field grow"><label>Name column</label><select id="acColName"></select></div>
+            </div>
+            <div class="row">
+              <div class="field grow"><label>Client code column</label><select id="acColCode"></select></div>
+              <div class="field grow"><label>Date column</label><select id="acColDate"></select></div>
+            </div>
+            <div class="row">
+              <div class="field grow"><label>Caller / team column</label><select id="acColMember"></select></div>
+              <div class="field grow"><label>Date if no column</label><input type="date" id="acDefDate"></div>
+            </div>
+            <button class="btn gold full" id="acGo">Upload & match to callers</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">Add one account</h3>
+          <div class="row">
+            <div class="field grow"><label>Mobile</label><input id="amPhone" inputmode="tel"></div>
+            <div class="field grow"><label>Name</label><input id="amName"></div>
+          </div>
+          <div class="row">
+            <div class="field grow"><label>Opened by</label><select id="amMember"></select></div>
+            <div class="field grow"><label>Date</label><input type="date" id="amDate"></div>
+          </div>
+          <button class="btn full" id="amGo">Add account</button>
+        </div>
+        <div class="card">
+          <div class="row"><h3 class="grow" style="margin:0">Accounts list</h3><button class="btn sm ghost" id="acExport">Export CSV</button></div>
+          <div class="row" style="margin:8px 0">
+            <input type="date" id="acFrom" class="grow"><input type="date" id="acTo" class="grow">
+            <select id="acMember" class="grow"></select>
+          </div>
+          <div class="muted" id="acSummary"></div>
+          <div id="acList"></div>
+        </div>
+      </div>
+
+      <!-- whatsapp library -->
+      <div id="ad-whatsapp" class="hidden">
+        <div class="card">
+          <div class="row"><h3 class="grow" style="margin:0">WhatsApp library</h3><button class="btn sm gold" id="wtAdd">+ Add message</button></div>
+          <p class="muted">Callers see these when they tap 💬 WhatsApp on a lead. {name} becomes the customer's name; the link is added at the end.</p>
+          <div id="wtList"></div>
+        </div>
+      </div>
+
+      <!-- settings -->
+      <div id="ad-settings" class="hidden">
+        <div class="card">
+          <h3 style="margin-top:0">Settings</h3>
+          <div class="field"><label>App name</label><input id="stName"></div>
+          <div class="row">
+            <div class="field grow"><label>Default daily call target</label><input id="stCallT" type="number" min="0"></div>
+            <div class="field grow"><label>Default monthly account target</label><input id="stAccT" type="number" min="0"></div>
+          </div>
+          <p class="muted" style="margin-top:-4px">Used for members who have no target of their own (Team → Edit).</p>
+          <div class="field"><label>New admin PIN (leave empty to keep)</label><input id="stPin" type="password" inputmode="numeric" maxlength="6"></div>
+          <button class="btn full" id="stSave">Save settings</button>
+          <p class="muted" id="stSheet"></p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="nav" id="nav">
+    <button data-p="home" class="on"><i>📊</i>Home</button>
+    <button data-p="calling"><i>📞</i>Calling<span class="cnt hidden" id="nCall"></span></button>
+    <button data-p="followup"><i>⏰</i>Follow-up<span class="cnt hidden" id="nFu"></span></button>
+    <button data-p="reopen"><i>🔁</i>Re-open<span class="cnt hidden" id="nRo"></span></button>
+    <button data-p="history"><i>🗂️</i>History</button>
+    <button data-p="admin" class="adminOnly"><i>⚙️</i>Admin</button>
+  </nav>
+</div>
+
+<div id="modal"></div>
+
+<script>
+/* ======================= core ======================= */
+var S = { token:null, user:null, team:[], reasons:[], settings:{}, ver:0, page:'home',
+          calling:[], fu:[], ro:[], hist:[], up:null, segs:{call:'pending',fu:'overdue',ro:'due',ad:'upload'} };
+var $ = function(id){ return document.getElementById(id); };
+var HAS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
+
+function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v);}catch(e){ return null; } }
+
+function call(action, payload){
+  setDot('busy');
+  return new Promise(function(res,rej){
+    google.script.run
+      .withSuccessHandler(function(r){
+        if(r && r.ok){ setDot(''); res(r.data); }
+        else { setDot('err'); var m=(r&&r.error)||'Server error';
+          if(m==='AUTH'){ logout(true); m='Login again'; } rej(new Error(m)); }
+      })
+      .withFailureHandler(function(e){ setDot('err'); rej(e); })
+      .api(action, S.token, payload||{});
+  });
+}
+function setDot(c){ var d=$('syncDot'); if(d) d.className='dot '+(c||''); }
+function toast(msg, err){ var t=document.createElement('div'); t.className='toast'+(err?' err':''); t.textContent=msg; document.body.appendChild(t); setTimeout(function(){t.remove();}, err?3800:2200); }
+function fail(e){ toast((e&&e.message)||String(e), true); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function pad(n){ return (n<10?'0':'')+n; }
+function ymd(d){ d=d||new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function dayStart(s){ var p=s.split('-'); return new Date(+p[0],+p[1]-1,+p[2]).getTime(); }
+function endOfToday(){ return dayStart(ymd())+86400000; }
+function fmtTime(ms){ if(!ms) return ''; var d=new Date(+ms); var today=ymd(), dd=ymd(d);
+  var t=d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  if(dd===today) return 'Today '+t;
+  if(dd===ymd(new Date(Date.now()+86400000))) return 'Tomorrow '+t;
+  if(dd===ymd(new Date(Date.now()-86400000))) return 'Yesterday '+t;
+  return d.toLocaleDateString([], {day:'2-digit',month:'short'})+' '+t; }
+function toLocalInput(ms){ var d=new Date(+ms); return ymd(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes()); }
+function memberName(id){ if(id==='admin') return 'Admin'; for(var i=0;i<S.team.length;i++) if(S.team[i].id===id) return S.team[i].name; return '—'; }
+function reasonById(id){ for(var i=0;i<S.reasons.length;i++) if(S.reasons[i].id===id) return S.reasons[i]; return null; }
+function reasonColor(label){ for(var i=0;i<S.reasons.length;i++) if(S.reasons[i].label===label) return S.reasons[i].color; return '#64748b'; }
+function isAdmin(){ return S.user && S.user.role==='admin'; }
+function digits(p){ return String(p||'').replace(/\D/g,''); }
+function waNumber(p){ var d=digits(p); if(d.length===10) d='91'+d; return d; }
+function initials(n){ return String(n||'?').trim().split(/\s+/).slice(0,2).map(function(x){return x[0];}).join('').toUpperCase(); }
+
+/* ======================= login ======================= */
+function loadLoginList(){
+  call('publicTeam').then(function(d){
+    $('loginTitle').textContent = d.appName || 'ACash Calling CRM';
+    var h='<option value="">— Select —</option>';
+    d.team.forEach(function(m){ h+='<option value="'+esc(m.id)+'">'+esc(m.name)+'</option>'; });
+    h+='<option value="admin">Admin</option>';
+    $('loginWho').innerHTML=h;
+    var last=store('crm_last_uid'); if(last) $('loginWho').value=last;
+  }).catch(function(e){ $('loginWho').innerHTML='<option value="admin">Admin</option>'; $('loginErr').textContent=e.message; });
+}
+function doLogin(){
+  var uid=$('loginWho').value, pin=$('loginPin').value.trim();
+  if(!uid||!pin){ $('loginErr').textContent='Select name and enter PIN'; return; }
+  S.token={uid:uid,pin:pin}; $('loginBtn').disabled=true; $('loginErr').textContent='';
+  boot().then(function(){
+    store('crm_token', JSON.stringify(S.token)); store('crm_last_uid', uid);
+  }).catch(function(e){ S.token=null; $('loginErr').textContent=(e.message==='Login again'?'Wrong PIN':e.message); })
+  .then(function(){ $('loginBtn').disabled=false; });
+}
+function logout(silent){
+  store('crm_token', null); S.token=null; S.user=null;
+  $('app').classList.add('hidden'); $('login').classList.remove('hidden'); $('loginPin').value='';
+  if(!silent) loadLoginList();
+}
+function boot(){
+  return call('boot').then(function(d){
+    S.user=d.user; S.team=d.team; S.reasons=d.reasons; S.settings=d.settings; S.templates=d.templates; S.ver=d.ver;
+    $('login').classList.add('hidden'); $('app').classList.remove('hidden');
+    $('hdrApp').textContent=S.settings.appName||'ACash Calling CRM'; document.title=$('hdrApp').textContent;
+    $('hdrUser').innerHTML=esc(S.user.name)+(isAdmin()?'<span class="role">ADMIN</span>':'');
+    document.querySelectorAll('.adminOnly').forEach(function(el){ el.classList.toggle('hidden', !isAdmin()); });
+    fillSelects();
+    go(S.page);
+    refreshCounts();
+  });
+}
+
+/* ======================= navigation ======================= */
+function go(p){
+  if(p==='admin' && !isAdmin()) p='home';
+  S.page=p;
+  document.querySelectorAll('.panel').forEach(function(x){ x.classList.toggle('on', x.id==='p-'+p); });
+  document.querySelectorAll('#nav button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-p')===p); });
+  window.scrollTo(0,0);
+  loadPage();
+}
+function loadPage(){
+  var p=S.page;
+  if(p==='home') return loadHome();
+  if(p==='calling') return loadCalling();
+  if(p==='followup') return loadPipe('followup');
+  if(p==='reopen') return loadPipe('reopen');
+  if(p==='history') return loadHistory();
+  if(p==='admin') return loadAdmin();
+}
+function segInit(id, key, cb){
+  $(id).addEventListener('click', function(e){
+    var b=e.target.closest('button'); if(!b) return;
+    S.segs[key]=b.getAttribute('data-v');
+    $(id).querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', x===b); });
+    cb();
+  });
+}
+
+function fillSelects(){
+  var active=S.team.filter(function(m){return m.active;});
+  var opts='<option value="">Everyone</option>'+active.map(function(m){return '<option value="'+esc(m.id)+'">'+esc(m.name)+'</option>';}).join('');
+  ['callCaller','fuCaller','roCaller','hCaller'].forEach(function(id){ var v=$(id).value; $(id).innerHTML=opts; $(id).value=v; });
+  $('hReason').innerHTML='<option value="">All reasons</option>'+S.reasons.map(function(r){return '<option value="'+esc(r.label)+'">'+esc(r.label)+'</option>';}).join('');
+  var mopts=active.map(function(m){return '<option value="'+esc(m.id)+'">'+esc(m.name)+'</option>';}).join('');
+  $('alTo').innerHTML=mopts; $('amMember').innerHTML=mopts;
+  var av=$('acMember').value; $('acMember').innerHTML='<option value="">Everyone</option><option value="-">Not matched</option>'+S.team.map(function(m){return '<option value="'+esc(m.id)+'">'+esc(m.name)+'</option>';}).join(''); $('acMember').value=av;
+  $('mvFrom').innerHTML=S.team.map(function(m){return '<option value="'+esc(m.id)+'">'+esc(m.name)+(m.active?'':' (inactive)')+'</option>';}).join('');
+}
+
+/* ======================= counts badge ======================= */
+function refreshCounts(){
+  var d=ymd(), s=dayStart(d);
+  call('dashboard',{start:s,end:s+86400000,date:d}).then(function(r){
+    var c=0,f=0,o=0; Object.keys(r.pending).forEach(function(k){ var p=r.pending[k]; c+=p.calling; f+=p.followDue; o+=p.reopenDue; });
+    badge('nCall',c); badge('nFu',f); badge('nRo',o);
+  }).catch(function(){});
+}
+function badge(id,n){ var el=$(id); el.textContent=n>99?'99+':n; el.classList.toggle('hidden', !n); }
+
+/* ======================= home ======================= */
+function rangeFor(v){
+  var t=dayStart(ymd()), r;
+  if(v==='today') r={start:t,end:t+86400000};
+  else if(v==='yesterday') r={start:t-86400000,end:t};
+  else if(v==='month'){ var d=new Date(); r={start:new Date(d.getFullYear(),d.getMonth(),1).getTime(),end:t+86400000}; }
+  else { var n=+v; r={start:t-(n-1)*86400000,end:t+86400000}; }
+  r.date=ymd(); r.from=ymd(new Date(r.start)); r.to=ymd(new Date(r.end-1)); r.month=ymd().slice(0,7); r.label=v;
+  return r;
+}
+function callTarget(m){ return (m&&m.callTarget)||S.settings.defCallTarget||0; }
+function accTarget(m){ return (m&&m.accountTarget)||S.settings.defAccountTarget||0; }
+function memberObj(id){ for(var i=0;i<S.team.length;i++) if(S.team[i].id===id) return S.team[i]; return null; }
+function progBar(label, done, target){
+  var pct=target?Math.min(100,Math.round(done*100/target)):0;
+  return '<div class="row" style="justify-content:space-between;font-weight:700"><span>'+label+'</span><span>'+done+(target?' / '+target+' ('+pct+'%)':'')+'</span></div>'+
+    '<div class="prog"><span style="width:'+(target?pct:0)+'%"></span></div>';
+}
+function loadHome(){
+  $('homeKpis').innerHTML='<span class="spin"></span>';
+  var rg=rangeFor($('homeRange').value);
+  var p1=call('dashboard', rg);
+  var p2=rg.label==='today'?p1:call('dashboard', rangeFor('today'));
+  Promise.all([p1,p2]).then(function(x){ S.dash=x[0]; S.dashRange=rg; renderHome(x[0]); renderTarget(x[1]); }).catch(fail);
+  loadTasks();
+}
+function renderHome(r){
+  var calls=r.calls, total=calls.length, picked=0, won=0, link=0, reopenReq=0;
+  var byReason={}, byCaller={};
+  calls.forEach(function(c){
+    if(c.picked==='Yes') picked++;
+    if(c.action==='won') won++;
+    if(c.action==='reopen') reopenReq++;
+    if(/link/i.test(c.reason)) link++;
+    byReason[c.reason]=(byReason[c.reason]||0)+1;
+    var k=c.callerId, o=byCaller[k]||(byCaller[k]={calls:0,picked:0,won:0,link:0});
+    o.calls++; if(c.picked==='Yes') o.picked++; if(c.action==='won') o.won++; if(/link/i.test(c.reason)) o.link++;
+  });
+  var accBy={}, accVer={}; (r.accounts||[]).forEach(function(a){ accBy[a.memberId]=(accBy[a.memberId]||0)+1; if(a.verified) accVer[a.memberId]=(accVer[a.memberId]||0)+1; });
+  var wonCalls=won; won=(r.accounts||[]).length;
+  S.dashAgg={byCaller:byCaller, accBy:accBy, accVer:accVer};
+  $('homeKpis').innerHTML=
+    kpi(total,'Total calls','hl')+kpi(picked,'Picked')+kpi(total-picked,'Not picked')+kpi(total?Math.round(picked*100/total)+'%':'0%','Pick rate')+
+    kpi(link,'Links sent')+kpi(won,'Accounts opened')+kpi(reopenReq,'Close requests')+kpi(picked?Math.round(wonCalls*100/picked)+'%':'0%','Picked → opened');
+  var P={calling:0,todayCalling:0,followDue:0,followAll:0,reopenDue:0,reopenAll:0};
+  Object.keys(r.pending).forEach(function(k){ var p=r.pending[k]; Object.keys(P).forEach(function(x){P[x]+=p[x];}); });
+  $('homePending').innerHTML=kpi(P.calling,'To call (all days)')+kpi(P.followDue,'Follow-ups due')+kpi(P.reopenDue,'Re-open due')+kpi(P.followAll+P.reopenAll,'Total in pipeline');
+  var keys=Object.keys(byReason).sort(function(a,b){return byReason[b]-byReason[a];});
+  var max=keys.length?byReason[keys[0]]:1;
+  $('homeReasons').innerHTML=keys.length?keys.map(function(k){
+    return '<div class="bar"><span class="lbl">'+esc(k)+'</span><span class="trk"><span class="fill" style="display:block;width:'+(byReason[k]*100/max)+'%;background:'+reasonColor(k)+'"></span></span><span class="n">'+byReason[k]+'</span></div>';
+  }).join(''):'<div class="empty">No calls in this period yet</div>';
+  if(isAdmin()){
+    $('homeTeamCard').classList.remove('hidden');
+    var ids={}; S.team.forEach(function(m){ if(m.active) ids[m.id]=1; }); Object.keys(byCaller).forEach(function(k){ids[k]=1;});
+    var rows=Object.keys(ids).map(function(id){ var o=byCaller[id]||{calls:0,picked:0,won:0,link:0}; var p=r.pending[id]||{calling:0,followDue:0,reopenDue:0}; return {id:id,o:o,p:p}; })
+      .sort(function(a,b){return b.o.calls-a.o.calls;});
+    Object.keys(accBy).forEach(function(k){ if(k) ids[k]=1; });
+    rows=Object.keys(ids).map(function(id){ var o=byCaller[id]||{calls:0,picked:0,won:0,link:0}; var p=r.pending[id]||{calling:0,followDue:0,reopenDue:0}; return {id:id,o:o,p:p,acc:accBy[id]||0}; })
+      .sort(function(a,b){return b.acc-a.acc||b.o.calls-a.o.calls;});
+    $('homeTeam').innerHTML='<tr><th>Name</th><th>Calls</th><th>Picked</th><th>Links</th><th>Opened</th><th>Month</th><th>To call</th><th>F/U due</th><th>Re-open</th><th>Tasks</th></tr>'+
+      rows.map(function(x){ var m=memberObj(x.id), mt=accTarget(m), mo=(r.accMonth||{})[x.id]||0;
+        return '<tr><td><b>'+esc(x.id?memberName(x.id):'Not matched')+'</b></td><td>'+x.o.calls+'</td><td>'+x.o.picked+'</td><td>'+x.o.link+'</td><td><b>'+x.acc+'</b>'+(accVer[x.id]?' <span class="muted">✔'+accVer[x.id]+'</span>':'')+'</td><td>'+mo+(mt?'/'+mt:'')+'</td><td>'+x.p.calling+'</td><td>'+x.p.followDue+'</td><td>'+x.p.reopenDue+'</td><td>'+((r.tasks||{})[x.id]||0)+'</td></tr>'; }).join('');
+  } else $('homeTeamCard').classList.add('hidden');
+}
+function kpi(v,l,c){ return '<div class="kpi '+(c||'')+'"><b>'+v+'</b><span>'+l+'</span></div>'; }
+
+/* ======================= target card ======================= */
+function renderTarget(r){
+  var el=$('homeTarget');
+  if(isAdmin()){
+    var calls=r.calls.length, ct=0, at=0, am=0;
+    S.team.filter(function(m){return m.active&&m.role!=='admin';}).forEach(function(m){ ct+=callTarget(m); at+=accTarget(m); });
+    Object.keys(r.accMonth||{}).forEach(function(k){ am+=r.accMonth[k]; });
+    el.innerHTML='<h3 style="margin-top:0">🎯 Team target</h3>'+progBar('Calls today',calls,ct)+progBar('Accounts this month',am,at);
+    return;
+  }
+  var me=memberObj(S.user.id), mine=r.calls.filter(function(c){return c.callerId===S.user.id;}).length;
+  var P=r.pending[S.user.id]||{calling:0,todayCalling:0,followDue:0,reopenDue:0}, mo=(r.accMonth||{})[S.user.id]||0;
+  var ct=callTarget(me), left=Math.max(0,ct-mine), tk=(r.tasks||{})[S.user.id]||0;
+  el.innerHTML='<h3 style="margin-top:0">🎯 My target</h3>'+progBar('Calls today',mine,ct)+progBar('Accounts this month',mo,accTarget(me))+
+    '<div class="muted" style="font-size:13px;line-height:1.7">'+
+      (ct?(left?'📞 <b>'+left+'</b> more calls to reach today\'s target':'🎉 Today\'s call target done!')+'<br>':'')+
+      '📋 <b>'+P.calling+'</b> leads to call · ⏰ <b>'+P.followDue+'</b> follow-ups due · 🔁 <b>'+P.reopenDue+'</b> re-open due · ✅ <b>'+tk+'</b> tasks</div>';
+}
+
+/* ======================= tasks ======================= */
+function loadTasks(){
+  call('tasks',{}).then(function(list){ S.tasks=list; renderTasks(); }).catch(function(){});
+}
+function renderTasks(){
+  var list=S.tasks||[], today=ymd();
+  var open=list.filter(function(t){return !t.done;}), done=list.filter(function(t){return t.done;}).slice(0,5);
+  $('tkList').innerHTML=(open.length||done.length)?open.concat(done).map(function(t){
+    var late=!t.done&&t.dueDate&&t.dueDate<today;
+    return '<div class="task'+(t.done?' done':'')+'"><input type="checkbox" data-tk="'+esc(t.id)+'" '+(t.done?'checked':'')+'><div class="grow"><b>'+esc(t.title)+'</b>'+
+      (t.note?'<div class="muted">'+esc(t.note)+'</div>':'')+'<div class="muted">'+(t.dueDate?(late?'<span style="color:var(--red)">⚠ due '+esc(t.dueDate)+'</span>':'📅 '+esc(t.dueDate)):'')+
+      (isAdmin()?' · 👤 '+esc(memberName(t.assignedTo)):'')+' · by '+esc(t.createdBy)+'</div></div>'+
+      (isAdmin()||t.createdBy===S.user.name?'<button class="btn sm red" data-tkdel="'+esc(t.id)+'">✕</button>':'')+'</div>';
+  }).join(''):'<div class="muted" style="padding:8px 0">No tasks. Tap + Task to add one.</div>';
+  $('tkList').querySelectorAll('[data-tk]').forEach(function(c){ c.onchange=function(){
+    call('toggleTask',{id:c.getAttribute('data-tk'),done:c.checked}).then(function(){ loadTasks(); refreshCounts(); }).catch(fail); }; });
+  $('tkList').querySelectorAll('[data-tkdel]').forEach(function(b){ b.onclick=function(){
+    if(!confirm('Delete this task?')) return; call('deleteTask',{id:b.getAttribute('data-tkdel')}).then(loadTasks).catch(fail); }; });
+}
+function addTask(){
+  var who=isAdmin()?'<div class="field"><label>For</label><select id="tkWho"><option value="all">Everyone (all callers)</option>'+
+    S.team.filter(function(m){return m.active;}).map(function(m){return '<option value="'+esc(m.id)+'">'+esc(m.name)+'</option>';}).join('')+'</select></div>':'';
+  openModal('<h2>New task</h2><div class="field"><label>Task</label><input id="tkTitle" placeholder="e.g. Dhan re-open check, call old leads"></div>'+
+    '<div class="field"><label>Details</label><input id="tkNote"></div>'+who+
+    '<div class="field"><label>Due date</label><input type="date" id="tkDue" value="'+ymd()+'"></div>'+
+    '<div class="row"><button class="btn ghost grow" id="tkCancel">Cancel</button><button class="btn gold grow" id="tkSave">Add task</button></div>');
+  $('tkCancel').onclick=closeModal;
+  $('tkSave').onclick=function(){
+    call('saveTask',{title:$('tkTitle').value, note:$('tkNote').value, dueDate:$('tkDue').value, assignedTo:$('tkWho')?$('tkWho').value:''})
+      .then(function(n){ closeModal(); toast(n>1?n+' tasks added':'Task added'); loadTasks(); refreshCounts(); }).catch(fail);
+  };
+}
+
+/* ======================= WhatsApp report ======================= */
+function buildReport(){
+  var r=S.dash, rg=S.dashRange; if(!r) return '';
+  var agg=S.dashAgg, lines=[], d=new Date();
+  var title={today:'Today',yesterday:'Yesterday',month:'This month','7':'Last 7 days','30':'Last 30 days'}[rg.label]||'';
+  lines.push('📊 *'+(S.settings.appName||'Calling')+' Report*');
+  lines.push('🗓 '+title+' ('+(rg.from===rg.to?rg.from:rg.from+' to '+rg.to)+')');
+  lines.push('');
+  var ids=isAdmin()?S.team.filter(function(m){return m.active&&m.role!=='admin';}).map(function(m){return m.id;}):[S.user.id];
+  Object.keys(agg.byCaller).forEach(function(k){ if(ids.indexOf(k)<0 && (isAdmin()||k===S.user.id)) ids.push(k); });
+  var T={calls:0,picked:0,link:0,acc:0};
+  ids.forEach(function(id){
+    var o=agg.byCaller[id]||{calls:0,picked:0,link:0}, m=memberObj(id), a=agg.accBy[id]||0, p=r.pending[id]||{calling:0,followDue:0,reopenDue:0};
+    var ct=callTarget(m), mo=(r.accMonth||{})[id]||0, mt=accTarget(m);
+    T.calls+=o.calls; T.picked+=o.picked; T.link+=o.link; T.acc+=a;
+    lines.push('👤 *'+memberName(id)+'*');
+    lines.push('📞 Calls: '+o.calls+(rg.label==='today'&&ct?'/'+ct:'')+'  ✅ Picked: '+o.picked+'  ❌ Not picked: '+(o.calls-o.picked));
+    lines.push('🔗 Links sent: '+o.link+'  🏦 Accounts opened: '+a+(mt?'  (Month '+mo+'/'+mt+')':''));
+    lines.push('⏳ Pending: '+p.calling+' to call · '+p.followDue+' follow-ups · '+p.reopenDue+' re-open');
+    lines.push('');
+  });
+  if(ids.length>1){
+    lines.push('━━━━━━━━━━');
+    lines.push('*TEAM TOTAL*  📞 '+T.calls+'  ✅ '+T.picked+'  🔗 '+T.link+'  🏦 '+T.acc);
+  }
+  return lines.join('\n');
+}
+function openReport(){
+  if(!S.dash){ toast('Loading… try again',true); return; }
+  var txt=buildReport();
+  openModal('<h2>📲 WhatsApp report</h2><pre class="rep" id="repTxt">'+esc(txt)+'</pre>'+
+    '<div class="row"><button class="btn ghost grow" id="repCopy">📋 Copy</button><a class="btn green grow" target="_blank" href="https://wa.me/?text='+encodeURIComponent(txt)+'">💬 Send on WhatsApp</a></div>'+
+    '<button class="btn ghost full" style="margin-top:8px" id="repClose">Close</button>');
+  $('repClose').onclick=closeModal;
+  $('repCopy').onclick=function(){ copyText(txt); };
+}
+function copyText(t){
+  var done=function(){ toast('Copied — paste in WhatsApp'); };
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function(){ fallbackCopy(t); done(); });
+  else { fallbackCopy(t); done(); }
+}
+function fallbackCopy(t){ var a=document.createElement('textarea'); a.value=t; document.body.appendChild(a); a.select(); try{document.execCommand('copy');}catch(e){} a.remove(); }
+
+/* ======================= WhatsApp picker ======================= */
+function waText(t, lead){ var m=String(t.message||'').replace(/\{name\}/g, lead.name||''); if(t.link) m+=(m?'\n':'')+t.link; return m; }
+function openWa(lead){
+  var list=(S.templates||[]).slice();
+  if(!list.length) list=[{title:'Message',category:'',message:S.settings.waTemplate||'',link:''}];
+  var n=waNumber(lead.phone);
+  openModal('<h2>💬 WhatsApp '+esc(lead.name)+'</h2><p class="muted" style="margin-top:-6px">Tap a message to open it in WhatsApp</p>'+
+    list.map(function(t){ return '<a class="tpl" target="_blank" href="https://wa.me/'+n+'?text='+encodeURIComponent(waText(t,lead))+'"><b>'+esc(t.title)+'</b> '+(t.category?'<span class="tag">'+esc(t.category)+'</span>':'')+
+      '<div class="muted" style="margin-top:3px">'+esc(waText(t,lead)).replace(/\n/g,'<br>')+'</div></a>'; }).join('')+
+    '<a class="tpl" target="_blank" href="https://wa.me/'+n+'"><b>Blank chat</b></a>'+
+    '<button class="btn ghost full" id="waClose">Close</button>');
+  $('waClose').onclick=closeModal;
+  $('modal').querySelectorAll('a.tpl').forEach(function(a){ a.addEventListener('click', function(){ setTimeout(closeModal, 300); }); });
+}
+
+/* ======================= admin: WhatsApp library ======================= */
+var WCATS=['Broker Link','Demo Video','Account Closing','Group','Product / Course','Other'];
+function renderTemplates(){
+  var list=S.templates||[];
+  $('wtList').innerHTML=list.length?list.map(function(t){
+    return '<div class="member"><div class="grow"><b>'+esc(t.title)+'</b> <span class="tag">'+esc(t.category)+'</span><div class="muted">'+esc(t.message)+'</div>'+
+      (t.link?'<div class="muted" style="color:var(--blue);word-break:break-all">'+esc(t.link)+'</div>':'<div class="muted" style="color:var(--orange)">⚠ no link added</div>')+'</div>'+
+      '<button class="btn sm ghost" data-ed="'+esc(t.id)+'">Edit</button><button class="btn sm red" data-rm="'+esc(t.id)+'">✕</button></div>';
+  }).join(''):'<div class="muted">No messages yet</div>';
+  $('wtList').querySelectorAll('[data-ed]').forEach(function(b){ b.onclick=function(){ editTemplate(b.getAttribute('data-ed')); }; });
+  $('wtList').querySelectorAll('[data-rm]').forEach(function(b){ b.onclick=function(){
+    if(!confirm('Delete this message?')) return; call('deleteTemplate',{id:b.getAttribute('data-rm')}).then(reloadBoot).then(renderTemplates).catch(fail); }; });
+}
+function editTemplate(id){
+  var t=null; (S.templates||[]).forEach(function(x){ if(x.id===id) t=x; }); t=t||{title:'',category:'Broker Link',message:'Namaskar {name}, ',link:''};
+  openModal('<h2>'+(id?'Edit message':'New message')+'</h2>'+
+    '<div class="row"><div class="field grow"><label>Title</label><input id="wfTitle" value="'+esc(t.title)+'" placeholder="e.g. Dhan new account"></div>'+
+    '<div class="field grow"><label>Type</label><select id="wfCat">'+WCATS.map(function(c){return '<option>'+c+'</option>';}).join('')+'</select></div></div>'+
+    '<div class="field"><label>Message ({name} = customer name)</label><textarea id="wfMsg">'+esc(t.message)+'</textarea></div>'+
+    '<div class="field"><label>Link (added at the end)</label><input id="wfLink" value="'+esc(t.link)+'" placeholder="https://..."></div>'+
+    '<div class="row"><button class="btn ghost grow" id="wfCancel">Cancel</button><button class="btn gold grow" id="wfSave">Save</button></div>');
+  $('wfCat').value=WCATS.indexOf(t.category)>=0?t.category:'Other';
+  $('wfCancel').onclick=closeModal;
+  $('wfSave').onclick=function(){
+    call('saveTemplate',{id:id||'', title:$('wfTitle').value, category:$('wfCat').value, message:$('wfMsg').value, link:$('wfLink').value.trim()})
+      .then(function(){ closeModal(); toast('Saved'); return reloadBoot(); }).then(renderTemplates).catch(fail);
+  };
+}
+
+/* ======================= admin: accounts ======================= */
+function readSheetFile(file, cb){
+  if(typeof XLSX==='undefined'){ toast('Excel reader did not load — check internet',true); return; }
+  var rd=new FileReader();
+  rd.onload=function(ev){
+    try{ var wb=XLSX.read(new Uint8Array(ev.target.result),{type:'array',cellDates:true}); var ws=wb.Sheets[wb.SheetNames[0]];
+      var rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''}).map(function(r){ return r.map(function(c){
+        if(c instanceof Date) return ymd(c); if(typeof c==='number') return String(Math.round(c)===c?c:c); return String(c); }); });
+      cb(rows, file.name); }
+    catch(err){ toast('Could not read file: '+err.message,true); }
+  };
+  rd.readAsArrayBuffer(file);
+}
+function normDate(s, def){
+  s=String(s||'').trim(); if(!s) return def;
+  var m;
+  if((m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return m[1]+'-'+pad(+m[2])+'-'+pad(+m[3]);
+  if((m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/))){ var y=+m[3]; if(y<100) y+=2000; return y+'-'+pad(+m[2])+'-'+pad(+m[1]); }
+  if(/^\d{5}$/.test(s)){ return ymd(new Date(Math.round((+s-25569)*86400000))); }
+  var d=new Date(s); return isNaN(d)?def:ymd(d);
+}
+function setAccUpload(values, source){
+  values=values.filter(function(r){ return r && r.some(function(c){return String(c).trim()!=='';}); });
+  if(values.length<2){ toast('Sheet looks empty',true); return; }
+  var H=values[0].map(function(h,i){ return String(h).trim()||('Column '+(i+1)); }), rows=values.slice(1);
+  S.acUp={headers:H, rows:rows};
+  var opts='<option value="-1">— none —</option>'+H.map(function(h,i){return '<option value="'+i+'">'+esc(h)+'</option>';}).join('');
+  ['acColPhone','acColName','acColCode','acColDate','acColMember'].forEach(function(id){ $(id).innerHTML=opts; });
+  var find=function(re){ for(var i=0;i<H.length;i++) if(re.test(H[i])) return i; return -1; };
+  $('acColPhone').value=guessCol(H,rows,'phone');
+  $('acColName').value=find(/(name|naam|client name|customer)/i);
+  $('acColCode').value=find(/(code|client id|ucc|ref)/i);
+  $('acColDate').value=find(/(date|opened|created|time)/i);
+  $('acColMember').value=find(/(caller|member|team|agent|staff|employee|by)/i);
+  if(!$('acDefDate').value) $('acDefDate').value=ymd();
+  $('acInfo').innerHTML='<b>'+rows.length+'</b> rows in '+esc(source)+'.';
+  $('acPreview').classList.remove('hidden');
+}
+function doAccUpload(){
+  var A=S.acUp; if(!A) return;
+  var col=function(id){ return +$(id).value; };
+  var pi=col('acColPhone'), ni=col('acColName'), ci=col('acColCode'), di=col('acColDate'), mi=col('acColMember'), def=$('acDefDate').value||ymd();
+  if(pi<0){ toast('Choose the mobile column',true); return; }
+  var rows=A.rows.map(function(r){ return { phone:String(r[pi]||'').trim(), clientName:ni>=0?String(r[ni]||'').trim():'', clientCode:ci>=0?String(r[ci]||'').trim():'',
+    date:di>=0?normDate(r[di],def):def, member:mi>=0?String(r[mi]||'').trim():'' }; }).filter(function(r){ return digits(r.phone).length>=6; });
+  $('acGo').disabled=true; $('acGo').innerHTML='<span class="spin"></span> Matching '+rows.length+'…';
+  call('importAccounts',{rows:rows, defaultDate:def}).then(function(r){
+    openModal('<h2>✅ Upload done</h2><p><b>'+(r.added+r.updated)+'</b> accounts saved ('+r.added+' new, '+r.updated+' already in CRM, now verified).</p>'+
+      '<p>👤 Matched to a caller: <b>'+r.matched+'</b><br>❓ Not matched: <b>'+r.unmatched+'</b>'+(r.skipped?'<br>Skipped (bad number): '+r.skipped:'')+'</p>'+
+      (r.unmatched?'<p class="muted">Not-matched numbers were never uploaded as leads. Pick "Not matched" in the list below and assign them to the right person.</p>':'')+
+      '<button class="btn gold full" id="acOk">OK</button>');
+    $('acOk').onclick=closeModal;
+    S.acUp=null; $('acPreview').classList.add('hidden'); $('acFile').value=''; $('acUrl').value='';
+    if(r.unmatched) $('acMember').value='-';
+    loadAccounts();
+  }).catch(fail).then(function(){ $('acGo').disabled=false; $('acGo').textContent='Upload & match to callers'; });
+}
+function loadAccounts(){
+  if(!$('acFrom').value){ var d=new Date(); $('acFrom').value=ymd(new Date(d.getFullYear(),d.getMonth(),1)); $('acTo').value=ymd(); }
+  $('acList').innerHTML='<span class="spin"></span>';
+  call('accounts',{from:$('acFrom').value,to:$('acTo').value,memberId:$('acMember').value}).then(function(list){ S.accList=list; renderAccounts(); }).catch(fail);
+}
+function renderAccounts(){
+  var list=S.accList||[], by={};
+  list.forEach(function(a){ var k=a.memberId||'-'; by[k]=(by[k]||0)+1; });
+  $('acSummary').innerHTML='<b>'+list.length+'</b> accounts · '+Object.keys(by).map(function(k){ return esc(k==='-'?'Not matched':memberName(k))+' '+by[k]; }).join(' · ');
+  var opts='<option value="">— Not matched —</option>'+S.team.map(function(m){return '<option value="'+esc(m.id)+'">'+esc(m.name)+'</option>';}).join('');
+  $('acList').innerHTML=list.length?list.slice(0,400).map(function(a){
+    return '<div class="member"><div class="grow"><b>'+esc(a.clientName||'—')+'</b> <span class="muted">'+esc(a.phone)+'</span>'+(a.clientCode?' <span class="tag">'+esc(a.clientCode)+'</span>':'')+
+      '<div class="muted">'+esc(a.date)+' · '+(a.verified?'<span style="color:var(--green)">✔ verified</span>':'<span style="color:var(--orange)">caller marked</span>')+'</div></div>'+
+      '<select data-acm="'+esc(a.id)+'" style="width:130px">'+opts.replace('value="'+a.memberId+'"','value="'+a.memberId+'" selected')+'</select>'+
+      '<button class="btn sm red" data-acdel="'+esc(a.id)+'">✕</button></div>';
+  }).join(''):'<div class="empty">No accounts in this period</div>';
+  $('acList').querySelectorAll('[data-acm]').forEach(function(s){ s.onchange=function(){
+    call('saveAccount',{id:s.getAttribute('data-acm'),memberId:s.value}).then(function(){ toast('Updated'); }).catch(fail); }; });
+  $('acList').querySelectorAll('[data-acdel]').forEach(function(b){ b.onclick=function(){
+    if(!confirm('Delete this account record?')) return; call('deleteAccount',{id:b.getAttribute('data-acdel')}).then(loadAccounts).catch(fail); }; });
+}
+function exportAccounts(){
+  var list=S.accList||[]; if(!list.length){ toast('Nothing to export',true); return; }
+  var rows=[['Date','Customer','Mobile','Client code','Opened by','Verified']].concat(list.map(function(a){ return [a.date,a.clientName,a.phone,a.clientCode,memberName(a.memberId),a.verified?'Yes':'No']; }));
+  downloadCsv(rows,'accounts-'+$('acFrom').value+'-to-'+$('acTo').value+'.csv');
+}
+function downloadCsv(rows, name){
+  var csv=rows.map(function(r){return r.map(function(x){ x=String(x==null?'':x); return /[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x; }).join(',');}).join('\n');
+  var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'})); a.download=name; document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ======================= lead cards ======================= */
+function leadCard(l, mode){
+  var cls='lead', due='';
+  if(l.stage==='done') cls+=' done';
+  if(l.followUpAt && (l.stage==='followup'||l.stage==='reopen')){
+    if(l.followUpAt < Date.now()) cls+=' due'; else if(l.followUpAt < endOfToday()) cls+=' today';
+    due='<span class="pill" style="background:#fff1f2;color:#be123c">⏰ '+fmtTime(l.followUpAt)+'</span> ';
+  }
+  var extra=Object.keys(l.extra||{}).filter(function(k){return l.extra[k];}).slice(0,4).map(function(k){return '<span class="tag">'+esc(k)+': '+esc(l.extra[k])+'</span>';}).join('');
+  var last=l.lastReason?'<span class="pill" style="background:'+reasonColor(l.lastReason)+'1a;color:'+reasonColor(l.lastReason)+'">'+esc(l.lastReason)+'</span> ':'';
+  var who=isAdmin()?'<span class="tag">👤 '+esc(memberName(l.assignedTo))+'</span>':'';
+  return '<div class="'+cls+'" data-id="'+esc(l.id)+'">'+
+    '<div class="row"><div class="grow"><div class="nm">'+esc(l.name)+'</div><div class="ph">'+esc(l.phone)+'</div></div>'+
+    '<div style="text-align:right">'+(l.attempts?'<span class="tag">'+l.attempts+' call'+(l.attempts>1?'s':'')+'</span>':'<span class="pill">New</span>')+'</div></div>'+
+    '<div style="margin-top:6px">'+due+last+who+'</div>'+
+    (l.lastNote?'<div class="ex">📝 '+esc(l.lastNote)+'</div>':'')+
+    (extra?'<div class="ex">'+extra+'</div>':'')+
+    '<div class="acts">'+
+      '<a class="btn green" href="tel:'+esc(digits(l.phone))+'" data-act="call">📞 Call</a>'+
+      '<button class="btn ghost" data-act="wa">💬 WhatsApp</button>'+
+      '<button class="btn gold" data-act="update">✍️ Update</button>'+
+      '<button class="btn ghost" data-act="detail" style="flex:0 0 42px">⋯</button>'+
+    '</div></div>';
+}
+function bindList(el, list){
+  el.onclick=function(e){
+    var a=e.target.closest('[data-act]'); if(!a) return;
+    var card=e.target.closest('.lead'); var id=card.getAttribute('data-id');
+    var lead=null; list().forEach(function(x){ if(x.id===id) lead=x; });
+    if(!lead) return;
+    var act=a.getAttribute('data-act');
+    if(act==='call'){ setTimeout(function(){ openOutcome(lead); }, 800); }
+    if(act==='update') openOutcome(lead);
+    if(act==='wa') openWa(lead);
+    if(act==='detail') openDetail(lead.id);
+  };
+}
+function textMatch(l,q){ if(!q) return true; q=q.toLowerCase(); return String(l.name).toLowerCase().indexOf(q)>=0 || digits(l.phone).indexOf(digits(q)||'@@')>=0; }
+function emptyBox(icon,msg){ return '<div class="empty"><b>'+icon+'</b>'+msg+'</div>'; }
+
+/* ======================= calling ======================= */
+function loadCalling(){
+  if(!$('callDate').value) $('callDate').value=ymd();
+  $('callList').innerHTML='<div class="empty"><span class="spin"></span></div>';
+  call('calling',{date:$('callDate').value, callerId:$('callCaller').value}).then(function(d){ S.calling=d; renderCalling(); }).catch(fail);
+}
+function renderCalling(){
+  var q=$('callSearch').value.trim(), seg=S.segs.call;
+  var pend=S.calling.filter(function(l){return l.stage==='calling';});
+  var done=S.calling.filter(function(l){return l.stage!=='calling';});
+  var btns=$('callSeg').querySelectorAll('button');
+  btns[0].textContent='Pending ('+pend.length+')'; btns[1].textContent='Done ('+done.length+')'; btns[2].textContent='All ('+S.calling.length+')';
+  var list=(seg==='pending'?pend:seg==='done'?done:S.calling).filter(function(l){return textMatch(l,q);});
+  if(seg==='done') list.sort(function(a,b){return (b.lastCallAt||0)-(a.lastCallAt||0);});
+  $('callList').innerHTML=list.length?list.map(function(l){return leadCard(l);}).join(''):
+    emptyBox(seg==='pending'&&S.calling.length?'🎉':'📭', seg==='pending'&&S.calling.length?'All calls done for this day!':'No data uploaded for this date');
+}
+
+/* ======================= follow-up / reopen ======================= */
+function loadPipe(stage){
+  var key=stage==='followup'?'fu':'ro';
+  $(key+'List').innerHTML='<div class="empty"><span class="spin"></span></div>';
+  call('pipeline',{stage:stage, callerId:$(key+'Caller').value}).then(function(d){ S[key]=d; renderPipe(stage); }).catch(fail);
+}
+function renderPipe(stage){
+  var key=stage==='followup'?'fu':'ro', now=Date.now(), eod=endOfToday();
+  var all=S[key].slice().sort(function(a,b){return (a.followUpAt||0)-(b.followUpAt||0);});
+  var q=$(key+'Search').value.trim(), seg=S.segs[key], list, btns=$(key+'Seg').querySelectorAll('button');
+  if(stage==='followup'){
+    var od=all.filter(function(l){return l.followUpAt<now;}), td=all.filter(function(l){return l.followUpAt>=now&&l.followUpAt<eod;}), up=all.filter(function(l){return l.followUpAt>=eod;});
+    btns[0].textContent='Overdue ('+od.length+')'; btns[1].textContent='Later today ('+td.length+')'; btns[2].textContent='Upcoming ('+up.length+')';
+    list=seg==='overdue'?od:seg==='today'?td:up;
+  } else {
+    var due=all.filter(function(l){return l.followUpAt<eod;}), later=all.filter(function(l){return l.followUpAt>=eod;});
+    btns[0].textContent='Due now ('+due.length+')'; btns[1].textContent='Upcoming ('+later.length+')';
+    list=seg==='due'?due:later;
+  }
+  list=list.filter(function(l){return textMatch(l,q);});
+  $(key+'List').innerHTML=list.length?list.map(function(l){return leadCard(l);}).join(''):emptyBox('✅','Nothing here right now');
+}
+
+/* ======================= outcome sheet ======================= */
+function openModal(html){ $('modal').innerHTML='<div class="shade" id="shade"><div class="sheet"><div class="grab"></div>'+html+'</div></div>';
+  $('shade').addEventListener('click', function(e){ if(e.target.id==='shade') closeModal(); }); }
+function closeModal(){ $('modal').innerHTML=''; }
+
+function openOutcome(lead){
+  var chip=function(r){ return '<button class="chip" data-r="'+esc(r.id)+'" style="border-color:'+r.color+';color:'+r.color+'">'+esc(r.label)+'</button>'; };
+  var picked=S.reasons.filter(function(r){return r.picked;}), notp=S.reasons.filter(function(r){return !r.picked;});
+  openModal(
+    '<div class="row"><div class="grow"><b style="font-size:16px">'+esc(lead.name)+'</b><div class="muted">'+esc(lead.phone)+(lead.lastReason?' · last: '+esc(lead.lastReason):'')+'</div></div>'+
+    '<a class="btn green sm" href="tel:'+esc(digits(lead.phone))+'">📞</a></div>'+
+    '<h3>✅ Call picked</h3><div class="chips">'+picked.map(chip).join('')+'</div>'+
+    '<h3>❌ Not picked</h3><div class="chips">'+notp.map(chip).join('')+'</div>'+
+    '<div id="ocWhen" class="field hidden" style="margin-top:12px"><label id="ocWhenLbl">Next call on</label><input type="datetime-local" id="ocAt">'+
+      '<div class="row" style="margin-top:6px">'+[['1 hr',1],['3 hr',3],['Tomorrow',24],['2 days',48]].map(function(x){return '<button class="btn sm ghost" data-h="'+x[1]+'">'+x[0]+'</button>';}).join('')+'</div></div>'+
+    '<div class="field" style="margin-top:12px"><label>Note</label><textarea id="ocNote" placeholder="What did the customer say?"></textarea></div>'+
+    '<div class="row"><button class="btn ghost grow" id="ocCancel">Cancel</button><button class="btn gold grow" id="ocSave" disabled>Save</button></div>'
+  );
+  var sel=null;
+  $('modal').querySelectorAll('.chip').forEach(function(b){
+    b.onclick=function(){
+      sel=reasonById(b.getAttribute('data-r'));
+      $('modal').querySelectorAll('.chip').forEach(function(x){ x.classList.remove('on'); x.style.background='#fff'; x.style.color=x.style.borderColor; });
+      b.classList.add('on'); b.style.background=sel.color; b.style.color='#fff';
+      var needs=sel.action==='followup'||sel.action==='reopen';
+      $('ocWhen').classList.toggle('hidden', !needs);
+      if(needs){ $('ocAt').value=toLocalInput(Date.now()+sel.delayHours*3600000);
+        $('ocWhenLbl').textContent=sel.action==='reopen'?'Call again to re-open on':'Next call on'; }
+      $('ocSave').disabled=false;
+    };
+  });
+  $('ocWhen').querySelectorAll('[data-h]').forEach(function(b){ b.onclick=function(){ $('ocAt').value=toLocalInput(Date.now()+(+b.getAttribute('data-h'))*3600000); }; });
+  $('ocCancel').onclick=closeModal;
+  $('ocSave').onclick=function(){
+    if(!sel) return;
+    var at=null; if(!$('ocWhen').classList.contains('hidden') && $('ocAt').value) at=new Date($('ocAt').value).getTime();
+    $('ocSave').disabled=true; $('ocSave').innerHTML='<span class="spin"></span>';
+    call('logCall',{leadId:lead.id, reasonId:sel.id, note:$('ocNote').value.trim(), followUpAt:at}).then(function(r){
+      closeModal(); toast('Saved: '+sel.label);
+      [S.calling,S.fu,S.ro].forEach(function(arr){ for(var i=0;i<arr.length;i++) if(arr[i].id===r.lead.id) arr[i]=r.lead; });
+      S.fu=S.fu.filter(function(l){return l.stage==='followup';}); S.ro=S.ro.filter(function(l){return l.stage==='reopen';});
+      if(S.page==='calling') renderCalling(); else if(S.page==='followup') renderPipe('followup'); else if(S.page==='reopen') renderPipe('reopen'); else loadPage();
+      S.ver=-1; refreshCounts();
+    }).catch(function(e){ fail(e); $('ocSave').disabled=false; $('ocSave').textContent='Save'; });
+  };
+}
+
+function openDetail(id){
+  openModal('<div class="empty"><span class="spin"></span></div>');
+  call('leadDetail',{leadId:id}).then(function(d){
+    var l=d.lead;
+    var extra=Object.keys(l.extra||{}).map(function(k){return '<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:4px 0"><span class="muted">'+esc(k)+'</span><b>'+esc(l.extra[k])+'</b></div>';}).join('');
+    openModal(
+      '<div class="row"><div class="avatar">'+esc(initials(l.name))+'</div><div class="grow"><b style="font-size:16px">'+esc(l.name)+'</b><div class="muted">'+esc(l.phone)+' · '+esc(memberName(l.assignedTo))+'</div></div><span class="pill">'+esc(l.status)+'</span></div>'+
+      '<div class="muted" style="margin:8px 0">Uploaded for '+esc(l.batchDate)+' · '+(l.attempts||0)+' calls'+(l.followUpAt?' · next: '+fmtTime(l.followUpAt):'')+'</div>'+
+      (extra?'<div class="card">'+extra+'</div>':'')+
+      '<h3>Call timeline</h3>'+
+      (d.calls.length?'<div class="tl">'+d.calls.map(function(c){
+        return '<div class="it" style="--c:'+reasonColor(c.reason)+'"><b>'+esc(c.reason)+'</b> <span class="muted">· '+fmtTime(c.at)+' · '+esc(c.callerName)+'</span>'+
+          (c.note?'<div>📝 '+esc(c.note)+'</div>':'')+(c.followUpAt?'<div class="muted">Next call: '+fmtTime(c.followUpAt)+'</div>':'')+'</div>'; }).join('')+'</div>'
+        :'<div class="muted">No calls yet</div>')+
+      '<div class="row" style="margin-top:12px"><button class="btn ghost grow" id="dtClose">Close</button><button class="btn gold grow" id="dtUpd">✍️ Update</button></div>'
+    );
+    $('dtClose').onclick=closeModal;
+    $('dtUpd').onclick=function(){ openOutcome(l); };
+  }).catch(function(e){ closeModal(); fail(e); });
+}
+
+/* ======================= history ======================= */
+function loadHistory(){
+  if(!$('hFrom').value){ $('hFrom').value=ymd(); $('hTo').value=ymd(); }
+  $('hList').innerHTML='<div class="empty"><span class="spin"></span></div>';
+  var s=dayStart($('hFrom').value), e=dayStart($('hTo').value)+86400000;
+  call('history',{start:s,end:e,callerId:$('hCaller').value}).then(function(d){ S.hist=d; renderHistory(); }).catch(fail);
+}
+function histFiltered(){
+  var r=$('hReason').value, p=$('hPicked').value, q=$('hSearch').value.trim().toLowerCase();
+  return S.hist.filter(function(c){
+    if(r && c.reason!==r) return false;
+    if(p && c.picked!==p) return false;
+    if(q && (String(c.leadName)+' '+c.phone+' '+c.note).toLowerCase().indexOf(q)<0) return false;
+    return true;
+  });
+}
+function renderHistory(){
+  var list=histFiltered(), picked=list.filter(function(c){return c.picked==='Yes';}).length;
+  $('hSummary').textContent=list.length+' calls · '+picked+' picked · '+(list.length-picked)+' not picked';
+  $('hList').innerHTML=list.length?list.slice(0,500).map(function(c){
+    var col=reasonColor(c.reason);
+    return '<div class="lead" style="border-left-color:'+col+'" data-lead="'+esc(c.leadId)+'">'+
+      '<div class="row"><div class="grow"><b>'+esc(c.leadName)+'</b> <span class="muted">'+esc(c.phone)+'</span></div><span class="muted">'+fmtTime(c.at)+'</span></div>'+
+      '<div style="margin-top:5px"><span class="pill" style="background:'+col+'1a;color:'+col+'">'+(c.picked==='Yes'?'✅ ':'❌ ')+esc(c.reason)+'</span> <span class="tag">👤 '+esc(c.callerName)+'</span>'+
+      (c.followUpAt?'<span class="tag">⏰ '+fmtTime(c.followUpAt)+'</span>':'')+'</div>'+
+      (c.note?'<div class="ex">📝 '+esc(c.note)+'</div>':'')+'</div>';
+  }).join('')+(list.length>500?'<div class="muted" style="text-align:center">Showing first 500 — export CSV for all</div>':''):emptyBox('🗂️','No calls for these filters');
+}
+function exportHistory(){
+  var list=histFiltered(); if(!list.length){ toast('Nothing to export',true); return; }
+  var rows=[['Date & time','Caller','Customer','Mobile','Picked','Reason','Note','Next call']];
+  list.forEach(function(c){ var d=new Date(c.at); rows.push([ymd(d)+' '+pad(d.getHours())+':'+pad(d.getMinutes()), c.callerName, c.leadName, c.phone, c.picked, c.reason, c.note, c.followUpAt?ymd(new Date(c.followUpAt))+' '+new Date(c.followUpAt).toTimeString().slice(0,5):'']); });
+  var csv=rows.map(function(r){return r.map(function(x){ x=String(x==null?'':x); return /[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x; }).join(',');}).join('\n');
+  var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'})); a.download='call-history-'+$('hFrom').value+'-to-'+$('hTo').value+'.csv'; document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ======================= admin ======================= */
+function loadAdmin(){
+  var v=S.segs.ad;
+  ['upload','accounts','team','reasons','whatsapp','settings'].forEach(function(x){ $('ad-'+x).classList.toggle('hidden', x!==v); });
+  if(v==='accounts'){ if(!$('amDate').value) $('amDate').value=ymd(); loadAccounts(); }
+  if(v==='whatsapp'){ renderTemplates(); }
+  if(v==='upload'){ if(!$('upDate').value) $('upDate').value=ymd(); loadBatches(); renderUpMembers(); }
+  if(v==='team'){ renderTeam(); }
+  if(v==='reasons'){ renderReasons(); }
+  if(v==='settings'){ $('stName').value=S.settings.appName||''; $('stCallT').value=S.settings.defCallTarget||''; $('stAccT').value=S.settings.defAccountTarget||'';
+    $('stSheet').innerHTML=S.settings.sheetUrl?'All data is stored in <a href="'+esc(S.settings.sheetUrl)+'" target="_blank">this Google Sheet</a>.':''; }
+}
+function reloadBoot(){ return call('boot').then(function(d){ S.team=d.team; S.reasons=d.reasons; S.settings=d.settings; S.templates=d.templates; fillSelects(); }); }
+
+/* ---- upload ---- */
+function guessCol(headers, rows, kind){
+  var re = kind==='phone' ? /(mobile|phone|number|contact|mob|whatsapp|cell|मोबाईल|नंबर|फोन)/i : /(name|naam|client|customer|नाव|नाम)/i;
+  for(var i=0;i<headers.length;i++) if(re.test(headers[i])) return i;
+  if(kind==='phone'){ for(var j=0;j<headers.length;j++){ var hits=0; rows.slice(0,20).forEach(function(r){ if(digits(r[j]).length>=10) hits++; }); if(hits>=Math.min(5,rows.length)) return j; } }
+  return 0;
+}
+function setUpload(values, source){
+  values=values.filter(function(r){ return r && r.some(function(c){return String(c).trim()!=='';}); });
+  if(values.length<2){ toast('Sheet looks empty',true); return; }
+  var headers=values[0].map(function(h,i){ return String(h).trim()||('Column '+(i+1)); });
+  var rows=values.slice(1);
+  S.up={headers:headers, rows:rows, source:source};
+  var opts=headers.map(function(h,i){return '<option value="'+i+'">'+esc(h)+'</option>';}).join('');
+  $('upColName').innerHTML=opts; $('upColPhone').innerHTML=opts;
+  $('upColName').value=guessCol(headers,rows,'name'); $('upColPhone').value=guessCol(headers,rows,'phone');
+  $('upInfo').innerHTML='<b>'+rows.length+'</b> rows found in '+esc(source)+'. Check the columns below.';
+  $('upTable').innerHTML='<tr>'+headers.map(function(h){return '<th>'+esc(h)+'</th>';}).join('')+'</tr>'+
+    rows.slice(0,5).map(function(r){return '<tr>'+headers.map(function(_,i){return '<td>'+esc(r[i])+'</td>';}).join('')+'</tr>';}).join('');
+  $('upPreview').classList.remove('hidden');
+  renderUpMembers();
+}
+function renderUpMembers(){
+  var active=S.team.filter(function(m){return m.active;});
+  var prev={}; $('upMembers').querySelectorAll('input').forEach(function(c){ prev[c.value]=c.checked; });
+  $('upMembers').innerHTML=active.length?active.map(function(m){
+    var chk = (m.id in prev) ? prev[m.id] : m.role!=='admin';
+    return '<label class="member"><input type="checkbox" value="'+esc(m.id)+'" '+(chk?'checked':'')+' style="width:auto"><span class="avatar">'+esc(initials(m.name))+'</span><span class="grow"><b>'+esc(m.name)+'</b><div class="muted">'+esc(m.phone||'')+'</div></span></label>';
+  }).join(''):'<div class="muted">Add your team first (Admin → Team).</div>';
+  updSplit();
+}
+function upSelected(){ var ids=[]; $('upMembers').querySelectorAll('input:checked').forEach(function(c){ids.push(c.value);}); return ids; }
+function updSplit(){ var n=upSelected().length, t=S.up?S.up.rows.length:0; $('upSplit').textContent=n&&t?('~'+Math.ceil(t/n)+' leads each'):''; }
+function doUpload(){
+  if(!S.up) return;
+  var ni=+$('upColName').value, pi=+$('upColPhone').value, H=S.up.headers;
+  var rows=S.up.rows.map(function(r){
+    var extra={}; H.forEach(function(h,i){ if(i!==ni && i!==pi && String(r[i]||'').trim()) extra[h]=String(r[i]).trim(); });
+    return {name:String(r[ni]||'').trim(), phone:String(r[pi]||'').trim(), extra:extra};
+  }).filter(function(r){ return digits(r.phone).length>=6; });
+  var ids=upSelected();
+  if(!ids.length){ toast('Select team members',true); return; }
+  $('upGo').disabled=true; $('upGo').innerHTML='<span class="spin"></span> Uploading '+rows.length+'…';
+  call('importLeads',{date:$('upDate').value, batchName:$('upName').value.trim(), source:S.up.source, rows:rows, memberIds:ids, skipExisting:$('upSkip').checked})
+    .then(function(r){
+      toast(r.added+' leads assigned'+(r.skipped?' · '+r.skipped+' skipped (duplicate/invalid)':''));
+      S.up=null; $('upPreview').classList.add('hidden'); $('upFile').value=''; $('upUrl').value=''; $('upName').value='';
+      loadBatches(); refreshCounts();
+    }).catch(fail).then(function(){ $('upGo').disabled=false; $('upGo').textContent='Upload & assign'; });
+}
+function loadBatches(){
+  call('batches').then(function(list){
+    $('batchList').innerHTML=list.length?list.map(function(b){
+      var per=Object.keys(b.perMember||{}).map(function(k){return esc(memberName(k))+' '+b.perMember[k];}).join(' · ');
+      return '<div class="member"><div class="grow"><b>'+esc(b.name)+'</b> <span class="tag">'+esc(b.date)+'</span><div class="muted">'+b.total+' leads · '+b.pending+' still to call · by '+esc(b.createdBy)+'</div><div class="muted">'+per+'</div></div>'+
+        '<button class="btn sm red" data-del="'+esc(b.id)+'">Delete</button></div>';
+    }).join(''):'<div class="muted">No uploads yet</div>';
+    $('batchList').querySelectorAll('[data-del]').forEach(function(b){ b.onclick=function(){
+      if(!confirm('Delete this upload and ALL its leads (including their status)? Call history stays.')) return;
+      call('deleteBatch',{batchId:b.getAttribute('data-del')}).then(function(){ toast('Upload deleted'); loadBatches(); refreshCounts(); }).catch(fail);
+    }; });
+  }).catch(fail);
+}
+
+/* ---- team ---- */
+function renderTeam(){
+  $('tmList').innerHTML=S.team.length?S.team.map(function(m){
+    return '<div class="member"><span class="avatar">'+esc(initials(m.name))+'</span><div class="grow"><b>'+esc(m.name)+'</b> '+(m.role==='admin'?'<span class="role">ADMIN</span>':'')+(m.active?'':' <span class="tag">inactive</span>')+
+      '<div class="muted">'+esc(m.phone||'—')+' · PIN '+esc(m.pin)+'</div><div class="muted">🎯 '+callTarget(m)+' calls/day · '+accTarget(m)+' accounts/month'+(m.callTarget||m.accountTarget?'':' (default)')+'</div></div>'+
+      '<button class="btn sm ghost" data-ed="'+esc(m.id)+'">Edit</button><button class="btn sm red" data-rm="'+esc(m.id)+'">Delete</button></div>';
+  }).join(''):'<div class="empty"><b>👥</b>Add your calling team members</div>';
+  $('tmList').querySelectorAll('[data-ed]').forEach(function(b){ b.onclick=function(){ editMember(b.getAttribute('data-ed')); }; });
+  $('tmList').querySelectorAll('[data-rm]').forEach(function(b){ b.onclick=function(){ deleteMember(b.getAttribute('data-rm')); }; });
+  renderMoveTo();
+}
+function memberChecks(excludeId, preset){
+  return S.team.filter(function(m){return m.active && m.id!==excludeId;}).map(function(m){
+    return '<label class="row" style="padding:4px 0"><input type="checkbox" value="'+esc(m.id)+'" style="width:auto" '+(preset?'checked':'')+'> '+esc(m.name)+'</label>'; }).join('')||'<div class="muted">No other active members</div>';
+}
+function renderMoveTo(){ $('mvTo').innerHTML=memberChecks($('mvFrom').value); }
+function editMember(id){
+  var m=null; S.team.forEach(function(x){ if(x.id===id) m=x; }); m=m||{name:'',phone:'',pin:String(Math.floor(1000+Math.random()*9000)),role:'caller',active:true};
+  openModal('<h2>'+(id?'Edit member':'Add member')+'</h2>'+
+    '<div class="field"><label>Name</label><input id="mmName" value="'+esc(m.name)+'"></div>'+
+    '<div class="field"><label>Mobile</label><input id="mmPhone" inputmode="tel" value="'+esc(m.phone)+'"></div>'+
+    '<div class="row"><div class="field grow"><label>4-digit PIN</label><input id="mmPin" inputmode="numeric" maxlength="4" value="'+esc(m.pin)+'"></div>'+
+    '<div class="field grow"><label>Role</label><select id="mmRole"><option value="caller">Caller</option><option value="admin">Admin (sees all)</option></select></div></div>'+
+    '<div class="row"><div class="field grow"><label>Daily call target</label><input id="mmCT" type="number" min="0" value="'+esc(m.callTarget||'')+'" placeholder="default '+esc(S.settings.defCallTarget||0)+'"></div>'+
+    '<div class="field grow"><label>Monthly account target</label><input id="mmAT" type="number" min="0" value="'+esc(m.accountTarget||'')+'" placeholder="default '+esc(S.settings.defAccountTarget||0)+'"></div></div>'+
+    '<label class="row" style="margin-bottom:12px"><input type="checkbox" id="mmActive" style="width:auto" '+(m.active?'checked':'')+'> Active (can log in & get leads)</label>'+
+    '<div class="row"><button class="btn ghost grow" id="mmCancel">Cancel</button><button class="btn gold grow" id="mmSave">Save</button></div>');
+  $('mmRole').value=m.role||'caller';
+  $('mmCancel').onclick=closeModal;
+  $('mmSave').onclick=function(){
+    call('saveMember',{id:id||'', name:$('mmName').value, phone:$('mmPhone').value, pin:$('mmPin').value, role:$('mmRole').value, active:$('mmActive').checked, callTarget:$('mmCT').value, accountTarget:$('mmAT').value})
+      .then(function(){ closeModal(); toast('Saved'); return reloadBoot(); }).then(renderTeam).catch(fail);
+  };
+}
+function deleteMember(id){
+  openModal('<h2>Delete '+esc(memberName(id))+'?</h2><p class="muted">Their call history stays. Give their open leads (calling, follow-up, re-open) to:</p>'+
+    '<div id="dmTo">'+memberChecks(id,true)+'</div>'+
+    '<div class="row" style="margin-top:12px"><button class="btn ghost grow" id="dmCancel">Cancel</button><button class="btn red grow" id="dmGo">Delete member</button></div>');
+  $('dmCancel').onclick=closeModal;
+  $('dmGo').onclick=function(){
+    var to=[]; $('dmTo').querySelectorAll('input:checked').forEach(function(c){to.push(c.value);});
+    call('deleteMember',{id:id, reassignTo:to}).then(function(r){ closeModal(); toast('Deleted'+(r.moved?' · '+r.moved+' leads moved':'')); return reloadBoot(); }).then(renderTeam).catch(fail);
+  };
+}
+
+/* ---- reasons ---- */
+var ACTIONS={followup:'→ Follow-up after',reopen:'→ Re-open list after',won:'→ Converted ✅',lost:'→ Closed ❌',none:'→ Done (no follow-up)'};
+function renderReasons(){
+  $('rsList').innerHTML=S.reasons.map(function(r,i){
+    var act=ACTIONS[r.action]||r.action; if(r.action==='followup'||r.action==='reopen') act+=' '+r.delayHours+' hr';
+    return '<div class="member"><span style="width:14px;height:14px;border-radius:4px;background:'+r.color+';flex-shrink:0"></span><div class="grow"><b>'+esc(r.label)+'</b> <span class="tag">'+(r.picked?'Picked':'Not picked')+'</span><div class="muted">'+esc(act)+'</div></div>'+
+      '<button class="btn sm ghost" data-up="'+esc(r.id)+'" '+(i?'':'disabled')+'>↑</button><button class="btn sm ghost" data-ed="'+esc(r.id)+'">Edit</button><button class="btn sm red" data-rm="'+esc(r.id)+'">✕</button></div>';
+  }).join('');
+  $('rsList').querySelectorAll('[data-ed]').forEach(function(b){ b.onclick=function(){ editReason(b.getAttribute('data-ed')); }; });
+  $('rsList').querySelectorAll('[data-up]').forEach(function(b){ b.onclick=function(){ call('moveReason',{id:b.getAttribute('data-up'),dir:-1}).then(reloadBoot).then(renderReasons).catch(fail); }; });
+  $('rsList').querySelectorAll('[data-rm]').forEach(function(b){ b.onclick=function(){
+    var r=reasonById(b.getAttribute('data-rm')); if(!confirm('Delete reason "'+r.label+'"? Old call history keeps the name.')) return;
+    call('deleteReason',{id:r.id}).then(reloadBoot).then(renderReasons).catch(fail); }; });
+}
+function editReason(id){
+  var r=reasonById(id)||{label:'',picked:true,action:'followup',delayHours:24,color:'#2563eb'};
+  openModal('<h2>'+(id?'Edit reason':'New reason')+'</h2>'+
+    '<div class="field"><label>Reason name</label><input id="rrLabel" value="'+esc(r.label)+'" placeholder="e.g. Documents pending"></div>'+
+    '<div class="row"><div class="field grow"><label>Type</label><select id="rrPicked"><option value="1">Call picked</option><option value="0">Not picked</option></select></div>'+
+    '<div class="field" style="width:80px"><label>Colour</label><input type="color" id="rrColor" value="'+esc(r.color)+'" style="padding:2px;height:40px"></div></div>'+
+    '<div class="row"><div class="field grow"><label>Then the lead goes to</label><select id="rrAction">'+Object.keys(ACTIONS).map(function(k){return '<option value="'+k+'">'+ACTIONS[k].replace('→ ','').replace(' after','')+'</option>';}).join('')+'</select></div>'+
+    '<div class="field" style="width:110px" id="rrDelayBox"><label>After (hours)</label><input id="rrDelay" type="number" min="0" value="'+esc(r.delayHours)+'"></div></div>'+
+    '<div class="row"><button class="btn ghost grow" id="rrCancel">Cancel</button><button class="btn gold grow" id="rrSave">Save</button></div>');
+  $('rrPicked').value=r.picked?'1':'0'; $('rrAction').value=r.action;
+  var tog=function(){ $('rrDelayBox').style.visibility=($('rrAction').value==='followup'||$('rrAction').value==='reopen')?'visible':'hidden'; }; tog();
+  $('rrAction').onchange=tog; $('rrCancel').onclick=closeModal;
+  $('rrSave').onclick=function(){
+    call('saveReason',{id:id||'', label:$('rrLabel').value, picked:$('rrPicked').value==='1', action:$('rrAction').value, delayHours:$('rrDelay').value, color:$('rrColor').value})
+      .then(function(){ closeModal(); toast('Saved'); return reloadBoot(); }).then(renderReasons).catch(fail);
+  };
+}
+
+/* ======================= events ======================= */
+$('loginBtn').onclick=doLogin;
+$('loginPin').addEventListener('keydown',function(e){ if(e.key==='Enter') doLogin(); });
+$('logoutBtn').onclick=function(){ logout(false); };
+$('refreshBtn').onclick=function(){ reloadBoot().then(function(){ loadPage(); refreshCounts(); }).catch(fail); };
+$('nav').addEventListener('click',function(e){ var b=e.target.closest('button'); if(b) go(b.getAttribute('data-p')); });
+$('homeRange').onchange=loadHome;
+$('callDate').onchange=loadCalling; $('callCaller').onchange=loadCalling; $('callSearch').oninput=renderCalling;
+$('fuCaller').onchange=function(){loadPipe('followup');}; $('fuSearch').oninput=function(){renderPipe('followup');};
+$('roCaller').onchange=function(){loadPipe('reopen');}; $('roSearch').oninput=function(){renderPipe('reopen');};
+$('hLoad').onclick=loadHistory; $('hExport').onclick=exportHistory;
+['hReason','hPicked'].forEach(function(id){ $(id).onchange=renderHistory; }); $('hSearch').oninput=renderHistory;
+segInit('callSeg','call',renderCalling);
+segInit('fuSeg','fu',function(){renderPipe('followup');});
+segInit('roSeg','ro',function(){renderPipe('reopen');});
+segInit('adSeg','ad',loadAdmin);
+bindList($('callList'), function(){return S.calling;});
+bindList($('fuList'), function(){return S.fu;});
+bindList($('roList'), function(){return S.ro;});
+$('hList').onclick=function(e){ var c=e.target.closest('[data-lead]'); if(c) openDetail(c.getAttribute('data-lead')); };
+
+$('upFile').onchange=function(e){
+  var f=e.target.files[0]; if(!f) return;
+  if(typeof XLSX==='undefined'){ toast('Excel reader did not load — check internet',true); return; }
+  var rd=new FileReader();
+  rd.onload=function(ev){
+    try{ var wb=XLSX.read(new Uint8Array(ev.target.result),{type:'array'}); var ws=wb.Sheets[wb.SheetNames[0]];
+      setUpload(XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''}), f.name); }
+    catch(err){ toast('Could not read file: '+err.message,true); }
+  };
+  rd.readAsArrayBuffer(f);
+};
+$('upUrlBtn').onclick=function(){
+  var u=$('upUrl').value.trim(); if(!u) return;
+  $('upUrlBtn').disabled=true;
+  call('sheetPreview',{url:u}).then(function(d){ setUpload(d.rows, d.title); }).catch(fail).then(function(){ $('upUrlBtn').disabled=false; });
+};
+$('upMembers').onchange=updSplit;
+$('upAll').onclick=function(){ $('upMembers').querySelectorAll('input').forEach(function(c){c.checked=true;}); updSplit(); };
+$('upNone').onclick=function(){ $('upMembers').querySelectorAll('input').forEach(function(c){c.checked=false;}); updSplit(); };
+$('upGo').onclick=doUpload;
+$('alGo').onclick=function(){
+  var st=$('alStage').value;
+  call('addLead',{name:$('alName').value.trim(), phone:$('alPhone').value.trim(), assignedTo:$('alTo').value, note:$('alNote').value.trim(), date:ymd(), stage:st, followUpAt:Date.now()})
+    .then(function(){ toast('Lead added'); $('alName').value=''; $('alPhone').value=''; $('alNote').value=''; refreshCounts(); }).catch(fail);
+};
+$('tmAdd').onclick=function(){ editMember(''); };
+$('tkAdd').onclick=addTask;
+$('repBtn').onclick=openReport;
+$('wtAdd').onclick=function(){ editTemplate(''); };
+$('acFile').onchange=function(e){ var f=e.target.files[0]; if(f) readSheetFile(f, setAccUpload); };
+$('acUrlBtn').onclick=function(){ var u=$('acUrl').value.trim(); if(!u) return; call('sheetPreview',{url:u}).then(function(d){ setAccUpload(d.rows,d.title); }).catch(fail); };
+$('acGo').onclick=doAccUpload;
+$('acExport').onclick=exportAccounts;
+['acFrom','acTo','acMember'].forEach(function(id){ $(id).onchange=loadAccounts; });
+$('amGo').onclick=function(){
+  call('saveAccount',{phone:$('amPhone').value.trim(), clientName:$('amName').value.trim(), memberId:$('amMember').value, date:$('amDate').value, verified:true})
+    .then(function(){ toast('Account added'); $('amPhone').value=''; $('amName').value=''; loadAccounts(); }).catch(fail);
+};
+$('mvFrom').onchange=renderMoveTo;
+$('mvGo').onclick=function(){
+  var to=[]; $('mvTo').querySelectorAll('input:checked').forEach(function(c){to.push(c.value);});
+  call('reassign',{fromId:$('mvFrom').value, toIds:to, stage:$('mvStage').value}).then(function(r){ toast(r.moved+' leads moved'); refreshCounts(); }).catch(fail);
+};
+$('rsAdd').onclick=function(){ editReason(''); };
+$('stSave').onclick=function(){
+  call('saveSettings',{appName:$('stName').value.trim(), defCallTarget:$('stCallT').value, defAccountTarget:$('stAccT').value, adminPin:$('stPin').value.trim()})
+    .then(function(){ if($('stPin').value.trim() && S.token.uid==='admin'){ S.token.pin=$('stPin').value.trim(); store('crm_token',JSON.stringify(S.token)); }
+      $('stPin').value=''; toast('Settings saved'); return reloadBoot(); })
+    .then(function(){ $('hdrApp').textContent=S.settings.appName; }).catch(fail);
+};
+
+/* ======================= live sync ======================= */
+setInterval(function(){
+  if(!S.user || document.hidden || $('modal').innerHTML) return;
+  call('ver').then(function(v){
+    if(v!==S.ver){ S.ver=v; refreshCounts();
+      if(S.page==='calling'||S.page==='followup'||S.page==='reopen'||S.page==='home') loadPage(); }
+  }).catch(function(){});
+}, 20000);
+document.addEventListener('visibilitychange',function(){ if(!document.hidden && S.user){ refreshCounts(); loadPage(); } });
+
+/* ======================= start ======================= */
+(function start(){
+  if(!HAS_GAS){ document.body.innerHTML='<p style="padding:20px">Open this page through the Apps Script web-app link.</p>'; return; }
+  var t=store('crm_token');
+  if(t){ try{ S.token=JSON.parse(t); }catch(e){ S.token=null; } }
+  if(S.token){ boot().catch(function(){ logout(false); }); }
+  else loadLoginList();
+})();
+</script>
+</body>
+</html>

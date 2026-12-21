@@ -54,3 +54,19 @@ Admin → Reasons मधून कारणं ॲड / एडिट / डिल
 ## मर्यादा
 - Google Sheet जवळपास 50,000+ leads पर्यंत आरामात चालते. त्यापेक्षा जास्त झाल्यावर जुने Leads/Calls दुसऱ्या Sheet मध्ये हलवा.
 - Google Sheet लिंकने अपलोड करताना ती Sheet admin च्या Google account ला शेअर असली पाहिजे.
+
+## 📱 Android ॲप (APK)
+GitHub स्वतः ॲप बनवतो. `android/` फोल्डरमध्ये बदल झाला की **Actions** टॅबमध्ये build चालतो (3–5 मिनिटं) आणि **Releases** मध्ये `ACash-CRM.apk` येतो.
+
+**नेहमीची download लिंक (नेहमी नवीन version):**
+https://github.com/akashebehele-prog/-Acash-CRM/releases/latest/download/ACash-CRM.apk
+
+1. Apps Script deploy करून `.../exec` लिंक मिळवा.
+2. GitHub वर `android/app-url.txt` उघडा → ✏️ Edit → ती लिंक पेस्ट करा → Commit. नवीन APK आपोआप बनेल, त्यात लिंक आधीच भरलेली असेल.
+   (लिंक न टाकता APK install केला तर ॲप पहिल्यांदा उघडताना लिंक विचारतो.)
+3. वरची download लिंक टीमच्या WhatsApp ग्रुपवर पाठवा.
+4. प्रत्येक मोबाईलवर: लिंक दाबा → APK download → उघडा → "Install unknown apps" ला Allow → Install.
+5. ॲप उघडा → नाव + PIN → पहिल्या कॉलला "Phone calls" परवानगी Allow करा (मग 📞 दाबताच थेट कॉल लागतो).
+
+नवीन version आल्यावर तीच लिंक परत उघडून Install करा — डेटा आणि लॉगिन तसंच राहतं.
+ॲपमधून: 📞 थेट कॉल, 💬 WhatsApp उघडतो, Excel अपलोड, CSV Downloads मध्ये सेव्ह, रिपोर्ट WhatsApp वर share.

@@ -683,9 +683,12 @@ function openReport(){
     '<button class="btn ghost full" style="margin-top:8px" id="repClose">Close</button>');
   $('repClose').onclick=closeModal;
   $('repCopy').onclick=function(){ copyText(txt); };
+  if(NATIVE && NATIVE.share){ var sb=$('modal').querySelector('a.btn.green'); sb.onclick=function(e){ e.preventDefault(); NATIVE.share(txt); }; }
 }
+var NATIVE=(function(){ try{ return window.AndroidApp || (window.top && window.top.AndroidApp) || null; }catch(e){ return window.AndroidApp||null; } })();
 function copyText(t){
   var done=function(){ toast('Copied — paste in WhatsApp'); };
+  if(NATIVE && NATIVE.copy){ NATIVE.copy(t); done(); return; }
   if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function(){ fallbackCopy(t); done(); });
   else { fallbackCopy(t); done(); }
 }
@@ -820,6 +823,7 @@ function exportAccounts(){
 }
 function downloadCsv(rows, name){
   var csv=rows.map(function(r){return r.map(function(x){ x=String(x==null?'':x); return /[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x; }).join(',');}).join('\n');
+  if(NATIVE && NATIVE.saveFile){ NATIVE.saveFile(name, '\ufeff'+csv); return; }
   var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'})); a.download=name; document.body.appendChild(a); a.click(); a.remove();
 }
 
@@ -1004,8 +1008,7 @@ function exportHistory(){
   var list=histFiltered(); if(!list.length){ toast('Nothing to export',true); return; }
   var rows=[['Date & time','Caller','Customer','Mobile','Picked','Reason','Note','Next call']];
   list.forEach(function(c){ var d=new Date(c.at); rows.push([ymd(d)+' '+pad(d.getHours())+':'+pad(d.getMinutes()), c.callerName, c.leadName, c.phone, c.picked, c.reason, c.note, c.followUpAt?ymd(new Date(c.followUpAt))+' '+new Date(c.followUpAt).toTimeString().slice(0,5):'']); });
-  var csv=rows.map(function(r){return r.map(function(x){ x=String(x==null?'':x); return /[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x; }).join(',');}).join('\n');
-  var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'})); a.download='call-history-'+$('hFrom').value+'-to-'+$('hTo').value+'.csv'; document.body.appendChild(a); a.click(); a.remove();
+  downloadCsv(rows, 'call-history-'+$('hFrom').value+'-to-'+$('hTo').value+'.csv');
 }
 
 /* ======================= admin ======================= */
@@ -1234,6 +1237,17 @@ $('stSave').onclick=function(){
       $('stPin').value=''; toast('Settings saved'); return reloadBoot(); })
     .then(function(){ $('hdrApp').textContent=S.settings.appName; }).catch(fail);
 };
+
+/* ======================= inside the Android app ======================= */
+if(NATIVE && NATIVE.openUrl){
+  document.addEventListener('click', function(e){
+    var a=e.target.closest && e.target.closest('a[href]'); if(!a) return;
+    var h=a.getAttribute('href')||'';
+    if(/^tel:/i.test(h) || /^https?:\/\/(wa\.me|api\.whatsapp\.com|chat\.whatsapp\.com)/i.test(h) || (/^https?:/i.test(h) && a.target==='_blank')){
+      e.preventDefault(); NATIVE.openUrl(h);
+    }
+  });
+}
 
 /* ======================= live sync ======================= */
 setInterval(function(){

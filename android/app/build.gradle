@@ -1,0 +1,54 @@
+plugins {
+    id 'com.android.application'
+}
+
+// The web-app link (…/exec) lives in android/app-url.txt. Edit that file on GitHub and a new APK is built.
+def urlFile = rootProject.file('app-url.txt')
+def appUrl = urlFile.exists() ? urlFile.text.trim().replace('"', '') : ''
+def runNo = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+
+android {
+    namespace 'com.acash.crm'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.acash.crm'
+        minSdk 23
+        targetSdk 34
+        versionCode runNo
+        versionName "1.0.${runNo}"
+        buildConfigField 'String', 'APP_URL', "\"${appUrl}\""
+    }
+
+    buildFeatures { buildConfig true }
+
+    // Same key every build, so new versions install over old ones.
+    signingConfigs {
+        fixed {
+            storeFile file('acash-crm.keystore')
+            storePassword 'acashcrm'
+            keyAlias 'acash'
+            keyPassword 'acashcrm'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.fixed
+        }
+        debug {
+            signingConfig signingConfigs.fixed
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}

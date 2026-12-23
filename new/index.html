@@ -57,8 +57,8 @@ h1,h2,h3,p{margin:0}h1,h2{line-height:1.12;font-weight:800}h2{font-size:clamp(28
 .log .btn{width:100%}.log .site{margin-top:34px;padding-top:26px;border-top:2px solid var(--line)}.site h3{font-size:24px;line-height:1.2;margin-bottom:6px}.site code{display:block;font:14px/1.45 monospace;overflow-wrap:anywhere;background:light-dark(#eef2fc,#18223a);border-radius:10px;padding:12px;margin-bottom:12px}.msg{min-height:1.6em;margin-top:10px;font-weight:600}.s{color:var(--soft)}
 </style>
 <section class="band log" id="login"><div class="in">
-<div><h2>Tool में login करें</h2><p class="s" style="margin-top:10px">Access चालू होने के बाद अपना Unique ID यहाँ लिखें। Button दबाने पर ID copy होगा और tool खुलेगा, वहाँ उसे paste करें।</p><p style="margin-top:10px">Access अभी चालू नहीं है? <a href="#access" style="color:inherit;font-weight:600">पहले access लें</a></p></div>
-<div><label for="access-id">Unique ID</label><input id="access-id" autocomplete="off" placeholder="अपना ID लिखें">
+<div><h2>Tool में login करें</h2><p class="s" style="margin-top:10px">Access चालू होने के बाद अपना Unique ID या Client ID यहाँ लिखें। Button दबाने पर ID copy होगा और tool खुलेगा, वहाँ उसे paste करें।</p><p style="margin-top:10px">Access अभी चालू नहीं है? <a href="#access" style="color:inherit;font-weight:600">पहले access लें</a></p></div>
+<div><label for="access-id">Unique ID या Client ID</label><input id="access-id" autocomplete="off" placeholder="अपना ID लिखें">
 <a class="btn alt" id="go" data-k="tool" href="#login">ID copy करें और tool खोलें</a><p class="msg" id="msg" role="status"></p>
 <p class="s">केवल ID लिखें। Password, PIN या OTP कभी न लिखें, हमारी team भी नहीं माँगती।</p></div>
 </div><div class="in site"><div><h3>Tool की website save कर लें</h3><p class="s">एक बार link copy करके browser में खोलें और bookmark कर लें। फिर यह page बार-बार खोलने की ज़रूरत नहीं।</p></div><div><code id="site"></code><button class="btn" id="cs" type="button">Website link copy करें</button></div></div></section>
@@ -70,7 +70,7 @@ h1,h2,h3,p{margin:0}h1,h2{line-height:1.12;font-weight:800}h2{font-size:clamp(28
 .steps{margin:8px 0 0;padding-left:1.3em}.steps li{padding:4px 0}
 </style>
 <section class="band acc" id="access"><div class="in"><h2>अपना विकल्प चुनें</h2>
-<p style="margin-top:8px">लेना या न लेना पूरी तरह आपकी मर्ज़ी है।</p>
+<p style="margin-top:8px">दोनों में से जो ठीक लगे वही लें। कुछ न लेना भी पूरी तरह आपकी मर्ज़ी है।</p>
 <style>
 .tree{max-width:820px;margin:26px auto 34px;--w:3px;text-align:center}
 .root{display:table;margin:auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:14px 24px;font-size:clamp(20px,5vw,28px);line-height:1.2;font-weight:800}
@@ -89,11 +89,11 @@ h1,h2,h3,p{margin:0}h1,h2{line-height:1.12;font-weight:800}h2{font-size:clamp(28
 .st .btn{width:100%;font-size:15px;padding:8px 6px;margin-top:10px}
 </style>
 <div class="tree"><div class="root">How to get access</div><div class="stem"></div><div class="fork">
-<div class="br"><div class="top">1. Free community<b>Free</b></div>
-<div class="st">WhatsApp पर link माँगें<a class="btn alt" target="_blank" rel="noopener" href="https://wa.me/919209091819?text=%E0%A4%A8%E0%A4%AE%E0%A4%B8%E0%A5%8D%E0%A4%A4%E0%A5%87%2C%20%E0%A4%AE%E0%A5%81%E0%A4%9D%E0%A5%87%20The%20Trade%20Universe%20%E0%A4%95%E0%A5%80%20free%20community%20join%20%E0%A4%95%E0%A4%B0%E0%A4%A8%E0%A5%80%20%E0%A4%B9%E0%A5%88%E0%A5%A4%20%E0%A4%95%E0%A5%83%E0%A4%AA%E0%A4%AF%E0%A4%BE%20link%20%E0%A4%AD%E0%A5%87%E0%A4%9C%E0%A5%87%E0%A4%82%E0%A5%A4">WhatsApp करें</a></div>
-<div class="st">Team community का link भेजेगी</div>
-<div class="st">OI data पढ़ना और समझना सीखें</div>
-<div class="st">Tool चाहिए तो कभी भी premium लें</div></div>
+<div class="br"><div class="top">1. नए Dhan account के साथ<b>Free</b></div>
+<div class="st">हमारे link से नया account खोलें<a class="btn" target="_blank" rel="noopener" href="https://invite.dhan.co/?join=MBA69">Account खोलें</a></div>
+<div class="st">Account active होने पर Client ID भेजें<a class="btn alt" target="_blank" rel="noopener" href="https://wa.me/919209091819?text=%E0%A4%A8%E0%A4%AE%E0%A4%B8%E0%A5%8D%E0%A4%A4%E0%A5%87%2C%20%E0%A4%AE%E0%A5%88%E0%A4%82%E0%A4%A8%E0%A5%87%20%E0%A4%86%E0%A4%AA%E0%A4%95%E0%A5%87%20link%20%E0%A4%B8%E0%A5%87%20Dhan%20account%20open%20%E0%A4%95%E0%A4%B0%20%E0%A4%B2%E0%A4%BF%E0%A4%AF%E0%A4%BE%20%E0%A4%B9%E0%A5%88%E0%A5%A4%20%E0%A4%85%E0%A4%97%E0%A4%B0%20access%20%E0%A4%85%E0%A4%AD%E0%A5%80%20active%20%E0%A4%A8%E0%A4%B9%E0%A5%80%E0%A4%82%20%E0%A4%B9%E0%A5%88%20%E0%A4%A4%E0%A5%8B%20%E0%A4%95%E0%A5%83%E0%A4%AA%E0%A4%AF%E0%A4%BE%20access%20add%20%E0%A4%95%E0%A4%B0%20%E0%A4%A6%E0%A5%80%E0%A4%9C%E0%A4%BF%E0%A4%8F%E0%A5%A4%0A%0A%E0%A4%A8%E0%A4%BE%E0%A4%AE%3A%20%0ADhan%20Client%20ID%3A%20">WhatsApp करें</a></div>
+<div class="st">Team access चालू करेगी</div>
+<div class="st">Client ID से login करें<a class="btn alt" href="#login">Login करें</a></div></div>
 <div class="br"><div class="top">2. Premium paid access<b>₹1,000</b></div>
 <div class="st">UPI से ₹1,000 भेजें<a class="btn" href="#pay">QR देखें</a></div>
 <div class="st">Payment screenshot और UTR number भेजें<a class="btn alt" href="#activate">Unique ID माँगें</a></div>
@@ -117,6 +117,7 @@ h1,h2,h3,p{margin:0}h1,h2{line-height:1.12;font-weight:800}h2{font-size:clamp(28
 <style>.dis p{margin-top:12px;max-width:70ch}footer{background:#0d1526;color:#fff;font-size:15px}</style>
 <section class="band hero" id="ask"><div class="in"><div><h2>कोई सवाल है?</h2><p class="l">Tool, payment या access के बारे में कुछ भी पूछना हो तो हमें WhatsApp करें: 92090 91819</p></div><div class="acts"><a class="btn" href="https://wa.me/919209091819" target="_blank" rel="noopener">WhatsApp पर पूछें</a></div></div></section>
 <section class="band dis"><div class="in"><h2>Disclaimer</h2>
+<p>Dhan account खोलना compulsory नहीं है। आपको दो विकल्प दिए गए हैं, जो चाहें वह चुनें, या कोई भी न चुनें। Page पर दिया गया Dhan link हमारा partner (referral) link है।</p>
 <p>यह page और tool केवल शिक्षा और जानकारी के लिए हैं। इनमें दिखाया गया कोई भी data, level या chart किसी security को खरीदने, बेचने या hold करने की सलाह नहीं है।</p>
 <p>हम SEBI-registered Investment Adviser या Research Analyst नहीं हैं। Trade करने से पहले अपने SEBI-registered सलाहकार से बात करें।</p>
 <p>Futures और options में बड़ा नुकसान हो सकता है, पूरी पूंजी भी जा सकती है। हम किसी profit या return की guarantee नहीं देते। पुराना data भविष्य का नतीजा नहीं बताता।</p>
